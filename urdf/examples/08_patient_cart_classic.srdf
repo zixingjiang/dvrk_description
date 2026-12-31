@@ -31,12 +31,12 @@
         <joint name="SUJ_psm2_roll_joint" value="-0.7268"/>
         <joint name="SUJ_psm2_yaw4_joint" value="0.0000"/>
 
-        <joint name="SUJ_psm3_lift_joint" value="0.2658"/>
-        <joint name="SUJ_psm3_yaw1_joint" value="-1.5200"/>
-        <joint name="SUJ_psm3_yaw2_joint" value="1.2258"/>
-        <joint name="SUJ_psm3_yaw3_joint" value="0.9660"/>
-        <joint name="SUJ_psm3_roll_joint" value="-0.9170"/>
-        <joint name="SUJ_psm3_yaw4_joint" value="0.0000"/>
+        <joint name="SUJ_psm3_lift_joint" value="0.2000"/>
+        <joint name="SUJ_psm3_yaw1_joint" value="-1.1513"/>
+        <joint name="SUJ_psm3_yaw2_joint" value="0.4083"/>
+        <joint name="SUJ_psm3_yaw3_joint" value="1.5384"/>
+        <joint name="SUJ_psm3_roll_joint" value="-0.9040"/>
+        <joint name="SUJ_psm3_yaw4_joint" value="0.1729"/>
 
         <!-- ECM -->
         <joint name="ECM_roll_joint" value="0.000"/>
@@ -63,9 +63,9 @@
         <joint name="PSM2_tool_jaw_joint" value="0.420"/>
 
         <!-- PSM3 (4th arm lateral flank, 8mm Cadiere Forceps) -->
-        <joint name="PSM3_roll_joint" value="-0.055"/>
-        <joint name="PSM3_pitch_joint" value="-0.320"/>
-        <joint name="PSM3_insertion_joint" value="0.160"/>
+        <joint name="PSM3_roll_joint" value="0.042"/>
+        <joint name="PSM3_pitch_joint" value="-0.417"/>
+        <joint name="PSM3_insertion_joint" value="0.161"/>
         <joint name="PSM3_tool_roll_joint" value="0.250"/>
         <joint name="PSM3_tool_pitch_joint" value="-0.180"/>
         <joint name="PSM3_tool_yaw_joint" value="0.120"/>
