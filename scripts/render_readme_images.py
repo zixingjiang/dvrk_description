@@ -72,16 +72,18 @@ SUJ_SI_XACRO = """<?xml version="1.0"?>
 """
 
 # Shared true-to-scale camera constants (uniform 62mm studio lens across all robots):
-# - Carts (classic, si, suj_classic, suj_si): dist=4.38 m (~2.54 m horizontal span)
-#   with aligned floor baseline so Classic vs Si heights compare 1:1.
-# - Single arms + console (ecm_*, psm_*, mtm_classic, console): dist=1.74 m
-#   (~1.01 m horizontal span) so relative arm sizes compare 1:1.
+# - Carts (classic, si, suj_classic, suj_si): shared fixed world-space target &
+#   dist=4.38 m so Classic vs Si H-bases align pixel-for-pixel (identical scale,
+#   perspective, and floor baseline).
+# - Single arms (ecm_*, psm_*, mtm_classic): dist=1.74 m (~1.01 m horizontal span)
+#   so relative arm sizes compare 1:1; console hero uses dist=1.98 m at 24/15 deg
+#   to match the elevation and surrounding margins of the patient cart hero cards.
 CART_HERO_CAMERA = {
-    "azimuth_deg": 28.0,
-    "elevation_deg": 18.0,
+    "azimuth_deg": 10.0,
+    "elevation_deg": 15.0,
     "lens": 62.0,
+    "fixed_target": (0.55, -0.08, 1.05),
     "fixed_distance": 4.38,
-    "align_bottom_ndc": -0.87,
     "floor_pad": 0.0,
     "key_size": 3.0,
 }
@@ -90,8 +92,8 @@ CART_SUJ_CAMERA = {
     "azimuth_deg": 52.0,
     "elevation_deg": 20.0,
     "lens": 62.0,
+    "fixed_target": (0.29, -0.05, 0.94),
     "fixed_distance": 4.38,
-    "align_bottom_ndc": -0.85,
     "floor_pad": 0.0,
     "key_size": 2.6,
 }
@@ -106,11 +108,10 @@ SINGLE_ARM_CAMERA = {
 }
 
 CONSOLE_HERO_CAMERA = {
-    "azimuth_deg": 28.0,
-    "elevation_deg": 18.0,
+    "azimuth_deg": 24.0,
+    "elevation_deg": 15.0,
     "lens": 62.0,
-    "fixed_distance": 1.74,
-    "target_offset": (0.0, 0.0, -0.01),
+    "fixed_distance": 1.98,
     "floor_pad": 0.12,
     "key_size": 1.8,
 }
