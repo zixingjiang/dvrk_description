@@ -36,20 +36,20 @@
 
     <xacro:psm_classic
         prefix="PSM1_"
+        color="yellow"
         tool="$(arg tool1)"
-        color="DaVinciOrange"
         parent_link="${SUJ_PREFIX}psm1_mount_link"/>
 
     <xacro:psm_classic
         prefix="PSM2_"
+        color="green"
         tool="$(arg tool2)"
-        color="DaVinciLightBlue"
         parent_link="${SUJ_PREFIX}psm2_mount_link"/>
 
     <xacro:psm_classic
         prefix="PSM3_"
+        color="red"
         tool="$(arg tool3)"
-        color="DaVinciRed"
         parent_link="${SUJ_PREFIX}psm3_mount_link"/>
 
 </robot>

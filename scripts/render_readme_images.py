@@ -12,9 +12,9 @@
 
 Compiles the example xacros with xacrodoc, poses each robot from its companion
 SRDF (or target-specific joint map), path-traces a bright neutral studio shot
-plus a robot-only alpha pass in Blender Cycles, and composites a soft ground
-shadow onto a transparent RGBA PNG so every image blends cleanly in both light
-and dark themes.
+plus a robot-only alpha pass in Blender 4.x Cycles (4.x is required for Collada
+.dae import), and composites a soft ground shadow onto a transparent RGBA PNG
+so every image blends cleanly in both light and dark themes.
 
 Usage:
     uv run scripts/render_readme_images.py
@@ -115,7 +115,7 @@ SUJ_SI_POSE = {
 }
 
 TARGETS: dict[str, dict] = {
-    # ---------------- Hero showcase (10:9, 800x720 — front-facing 15 deg, sized for 3-column header) ----------------
+    # ---------------- Hero showcase (10:9, 800x720 — elevated 3/4 studio telephoto) ----------------
     "classic": {
         "group": "hero",
         "xacro": "urdf/examples/08_patient_cart_classic.urdf.xacro",
@@ -124,11 +124,11 @@ TARGETS: dict[str, dict] = {
         "render_res": (1000, 900),
         "output_res": (800, 720),
         "camera": {
-            "azimuth_deg": 15.0,
-            "elevation_deg": 10.5,
-            "lens": 44.0,
-            "fill": 0.89,
-            "target_offset": (0.0, 0.0, -0.04),
+            "azimuth_deg": 28.0,
+            "elevation_deg": 18.0,
+            "lens": 58.0,
+            "fill": 0.88,
+            "target_offset": (0.0, 0.0, -0.02),
             "floor_pad": 0.0,
             "key_size": 3.0,
         },
@@ -142,11 +142,11 @@ TARGETS: dict[str, dict] = {
         "render_res": (1000, 900),
         "output_res": (800, 720),
         "camera": {
-            "azimuth_deg": 15.0,
-            "elevation_deg": 10.5,
-            "lens": 44.0,
-            "fill": 0.89,
-            "target_offset": (0.0, 0.0, -0.04),
+            "azimuth_deg": 28.0,
+            "elevation_deg": 18.0,
+            "lens": 58.0,
+            "fill": 0.88,
+            "target_offset": (0.0, 0.0, -0.02),
             "floor_pad": 0.0,
             "key_size": 3.0,
         },
@@ -160,18 +160,18 @@ TARGETS: dict[str, dict] = {
         "render_res": (1000, 900),
         "output_res": (800, 720),
         "camera": {
-            "azimuth_deg": 15.0,
-            "elevation_deg": 10.5,
-            "lens": 48.0,
-            "fill": 0.84,
-            "target_offset": (0.0, 0.0, -0.02),
+            "azimuth_deg": 28.0,
+            "elevation_deg": 18.0,
+            "lens": 58.0,
+            "fill": 0.86,
+            "target_offset": (0.0, 0.0, -0.01),
             "floor_pad": 0.12,
             "key_size": 1.8,
         },
         "shadow": {"bias": 0.055, "blur_r": 5.0, "strength": 0.36, "max_alpha": 0.34, "fade_px": 50},
     },
 
-    # ---------------- Arms gallery (square 640x640, uniform 50 deg side-3/4 eye-level) ----------------
+    # ---------------- Arms gallery (square 640x640, uniform 52 deg / 20 deg / 62mm telephoto) ----------------
     "ecm_classic": {
         "group": "arms",
         "xacro": "urdf/examples/01_ecm_classic.urdf.xacro",
@@ -181,9 +181,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.06,
             "key_size": 1.6,
@@ -193,15 +193,15 @@ TARGETS: dict[str, dict] = {
     "psm_classic": {
         "group": "arms",
         "xacro": "urdf/examples/02_psm_classic.urdf.xacro",
-        "subargs": {"show_RCM": "false", "tool": "sca_8mm", "color": "DaVinciOrange"},
+        "subargs": {"show_RCM": "false", "tool": "sca_8mm"},
         "joints": {"pitch_joint": -0.12, "insertion_joint": 0.08, "tool_jaw_joint": 0.40},
         "out": "images/psm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.06,
             "key_size": 1.6,
@@ -216,9 +216,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 46.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.0,
             "key_size": 2.6,
@@ -242,9 +242,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.08,
             "key_size": 1.4,
@@ -260,9 +260,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.06,
             "key_size": 1.6,
@@ -278,9 +278,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.06,
             "key_size": 1.6,
@@ -295,9 +295,9 @@ TARGETS: dict[str, dict] = {
         "render_res": (800, 800),
         "output_res": (640, 640),
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 11.5,
-            "lens": 46.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.84,
             "floor_pad": 0.0,
             "key_size": 2.6,
@@ -397,7 +397,7 @@ TARGETS: dict[str, dict] = {
     "frames": {
         "group": "frames",
         "xacro": "urdf/examples/02_psm_classic.urdf.xacro",
-        "subargs": {"show_RCM": "false", "tool": "cadiere_8mm", "color": "DaVinciOrange"},
+        "subargs": {"show_RCM": "false", "tool": "cadiere_8mm"},
         "joints": {"pitch_joint": -0.22, "insertion_joint": 0.14, "tool_jaw_joint": 0.38},
         "out": "images/frames.png",
         "render_res": (1500, 1000),
@@ -408,37 +408,15 @@ TARGETS: dict[str, dict] = {
             {"link": "tool_ee_link", "label": "End-effector", "length": 0.085, "radius": 0.0034, "label_offset": (0.10, -0.18, -0.025)},
         ],
         "camera": {
-            "azimuth_deg": 50.0,
-            "elevation_deg": 14.0,
-            "lens": 50.0,
+            "azimuth_deg": 52.0,
+            "elevation_deg": 20.0,
+            "lens": 62.0,
             "fill": 0.76,
             "floor_pad": 0.05,
             "key_size": 1.8,
         },
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.34, "max_alpha": 0.32, "fade_px": 70},
     },
-}
-
-
-# ---------------------------------------------------------------------------
-# Material library (sRGB -> linear + physically grounded PBR response)
-# ---------------------------------------------------------------------------
-
-# Clean matte-porcelain studio look: zero clearcoat, zero oily specular glare,
-# uniform 0.5 roughness on plastics/shells, and restrained metallic on steel only.
-MATERIAL_PBR = {
-    "DaVinciWhite":     {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.80},
-    "DaVinciLightGray": {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.96},
-    "DaVinciMedGray":   {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.95},
-    "DaVinciDarkGray":  {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.56},
-    "DaVinciBlack":     {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.55},
-    "DaVinciBlue":      {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciOrange":    {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciLightBlue": {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciRed":       {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciYellow":    {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciGreen":     {"roughness": 0.50, "metallic": 0.00, "specular": 0.00, "albedo_scale": 0.92},
-    "DaVinciMetallic":  {"roughness": 0.42, "metallic": 0.50, "specular": 0.00, "albedo_scale": 0.42},
 }
 
 
@@ -522,13 +500,11 @@ def _blender_worker(argv: list[str]) -> None:
         if not progressed:
             break
 
-    # Collect global URDF material definitions
-    urdf_colors: dict[str, tuple[float, float, float, float]] = {}
-    for m in root.findall("material"):
-        c_el = m.find("color")
-        if c_el is not None and "name" in m.attrib:
-            vals = [float(v) for v in c_el.attrib["rgba"].split()]
-            urdf_colors[m.attrib["name"]] = tuple(vals)
+    if not hasattr(bpy.ops.wm, "collada_import"):
+        raise RuntimeError(
+            f"Blender {bpy.app.version_string} has no Collada importer (removed in 5.0); "
+            "pass --blender pointing to Blender 4.x (e.g. Blender 4.5 LTS)."
+        )
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -573,37 +549,7 @@ def _blender_worker(argv: list[str]) -> None:
         bg.inputs["Color"].default_value = (0.62, 0.63, 0.65, 1.0)
         bg.inputs["Strength"].default_value = 0.85
 
-    mat_cache: dict[tuple, object] = {}
-
-    def get_material(name: str, rgba: tuple[float, float, float, float]):
-        key = (name, tuple(round(v, 4) for v in rgba))
-        if key in mat_cache:
-            return mat_cache[key]
-        mat = bpy.data.materials.new(name or "URDFMaterial")
-        mat.use_nodes = True
-        bsdf = mat.node_tree.nodes["Principled BSDF"]
-        pbr = MATERIAL_PBR.get(name, {"roughness": 0.50, "metallic": 0.0, "specular": 0.0, "albedo_scale": 1.0})
-        scale = pbr.get("albedo_scale", 1.0)
-        lin_rgb = tuple(_srgb_to_linear(c) * scale for c in rgba[:3])
-        bsdf.inputs["Base Color"].default_value = (*lin_rgb, rgba[3])
-        bsdf.inputs["Roughness"].default_value = pbr["roughness"]
-        bsdf.inputs["Metallic"].default_value = pbr["metallic"]
-        if "Specular IOR Level" in bsdf.inputs:
-            bsdf.inputs["Specular IOR Level"].default_value = pbr.get("specular", 0.0)
-        if "Coat Weight" in bsdf.inputs:
-            bsdf.inputs["Coat Weight"].default_value = 0.0
-        mat_cache[key] = mat
-        return mat
-
-    def import_stl(filepath: str):
-        before = set(bpy.data.objects)
-        if hasattr(bpy.ops.wm, "stl_import"):
-            bpy.ops.wm.stl_import(filepath=filepath)
-        else:
-            bpy.ops.import_mesh.stl(filepath=filepath)
-        objs = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
-        return objs
-
+    # Import unique Collada (.dae) meshes once and instance them with their embedded materials
     mesh_cache: dict[str, list[tuple[object, Matrix]]] = {}
     placed_objects: list[object] = []
 
@@ -625,32 +571,21 @@ def _blender_worker(argv: list[str]) -> None:
             scale = [float(v) for v in mesh_el.attrib.get("scale", "1 1 1").split()]
             s_mat = Matrix.Diagonal((*scale, 1.0))
 
-            mat_el = vis.find("material")
-            mat_name = mat_el.attrib.get("name", "") if mat_el is not None else ""
-            rgba = urdf_colors.get(mat_name, (0.8, 0.8, 0.8, 1.0))
-            if mat_el is not None:
-                c_el = mat_el.find("color")
-                if c_el is not None:
-                    rgba = tuple(float(v) for v in c_el.attrib["rgba"].split())
-            bmat = get_material(mat_name, rgba)
-
             if fn not in mesh_cache:
+                before = set(bpy.data.objects)
+                bpy.ops.wm.collada_import(filepath=fn)
                 entries = []
-                for obj in import_stl(fn):
-                    mesh = obj.data
-                    # Enable smooth shading on curved surfaces; edge-split modifier preserves sharp chamfers
-                    if len(mesh.polygons) > 0:
-                        mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
-                    entries.append((mesh, obj.matrix_world.copy()))
+                for obj in [o for o in bpy.data.objects if o not in before]:
+                    if obj.type == "MESH":
+                        mesh = obj.data
+                        if len(mesh.polygons) > 0:
+                            mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+                        entries.append((mesh, obj.matrix_world.copy()))
                     bpy.data.objects.remove(obj)
                 mesh_cache[fn] = entries
 
             for k, (mdata, mloc) in enumerate(mesh_cache[fn]):
-                # Copy mesh data per material slot so same STL with different colors doesn't collide
-                mcopy = mdata.copy()
-                mcopy.materials.clear()
-                mcopy.materials.append(bmat)
-                obj = bpy.data.objects.new(f"{lname}_{idx}_{k}", mcopy)
+                obj = bpy.data.objects.new(f"{lname}_{idx}_{k}", mdata)
                 obj.matrix_world = m_vis @ s_mat @ mloc
                 mod = obj.modifiers.new("EdgeSplit", "EDGE_SPLIT")
                 mod.use_edge_angle = True

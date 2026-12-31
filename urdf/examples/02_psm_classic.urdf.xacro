@@ -5,15 +5,15 @@
         Example 02: PSM Classic — Patient Side Manipulator (Classic generation).
 
         Arguments:
+            color:=     arm color strip: yellow (default, PSM1), green (PSM2), or red (PSM3)
             tool:=      sca_8mm (default), cadiere_8mm, rts_5mm, or none
-            color:=     adapter color from urdf/colors.xacro (default: DaVinciOrange)
             show_RCM:=  true (default) to display a red sphere at the RCM, or false
     -->
 
     <xacro:include filename="$(find dvrk_description)/urdf/classic/psm.macro.xacro"/>
 
+    <xacro:arg name="color" default="yellow"/>
     <xacro:arg name="tool" default="sca_8mm"/>
-    <xacro:arg name="color" default="DaVinciOrange"/>
     <xacro:arg name="show_RCM" default="true"/>
 
     <link name="world"/>

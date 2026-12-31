@@ -1,6 +1,6 @@
 # dVRK Description
 
-Unofficial URDF descriptions and meshes for the [da Vinci Research Kit (dVRK)](https://github.com/jhu-dvrk) surgical robots (Classic and Si generations).
+Unofficial URDF descriptions for the [da Vinci Research Kit (dVRK)](https://github.com/jhu-dvrk) surgical robots (Classic & Si).
 
 <table width="100%">
   <thead>
@@ -25,14 +25,14 @@ Unofficial URDF descriptions and meshes for the [da Vinci Research Kit (dVRK)](h
   </tbody>
 </table>
 
-Compared with the [official dVRK description](https://github.com/jhu-dvrk/dvrk_model):
-- URDF/xacro only, without ROS launch files or RViz configs.
-- High-poly Classic meshes from [dvrk_env](https://github.com/WPI-AIM/dvrk_env), improved colors, and simulated parallel linkages via mimic joints.
-- [REP-103 compliant](#coordinate-frames), with fixes for misaligned meshes and misnamed tools.
+Compared with [dvrk_model](https://github.com/jhu-dvrk/dvrk_model):
+- Standalone URDF/xacro (no ROS launch or RViz dependencies).
+- High-poly Classic meshes from [dvrk_env](https://github.com/WPI-AIM/dvrk_env), multi-material `.dae` visuals, and mimic-joint parallel linkages.
+- [REP-103](#coordinate-frames) frames with mesh alignment and tool naming fixes.
 
 ## Disclaimer
 - Kinematics and dynamics parameters (especially inertials) are approximate.
-- For the Si generation, only low-poly meshes are available so far.
+- Only low-poly meshes are available for the Si generation.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Compared with the [official dVRK description](https://github.com/jhu-dvrk/dvrk_m
 | ECM | Endoscopic Camera Manipulator | [`urdf/classic/ecm.macro.xacro`](urdf/classic/ecm.macro.xacro) | [`urdf/si/ecm.macro.xacro`](urdf/si/ecm.macro.xacro) |
 | PSM | Patient Side Manipulator | [`urdf/classic/psm.macro.xacro`](urdf/classic/psm.macro.xacro) | [`urdf/si/psm.macro.xacro`](urdf/si/psm.macro.xacro) |
 | SUJ | Setup Joints | [`urdf/classic/suj.macro.xacro`](urdf/classic/suj.macro.xacro) | [`urdf/si/suj.macro.xacro`](urdf/si/suj.macro.xacro) |
-| MTM | Master Tool Manipulator (shared by Classic and Si) | [`urdf/classic/mtm.macro.xacro`](urdf/classic/mtm.macro.xacro) | — |
+| MTM | Master Tool Manipulator (shared) | [`urdf/classic/mtm.macro.xacro`](urdf/classic/mtm.macro.xacro) | — |
 | Tools | `sca_8mm`, `cadiere_8mm`, `rts_5mm`, `lnd_8mm` | [`urdf/classic/tool.macro.xacro`](urdf/classic/tool.macro.xacro) | [`urdf/si/tool.macro.xacro`](urdf/si/tool.macro.xacro) |
 
 ### Arms
@@ -97,10 +97,9 @@ Compared with the [official dVRK description](https://github.com/jhu-dvrk/dvrk_m
 
 ## Coordinate Frames
 
-Coordinate frames follow [REP-103](https://www.ros.org/reps/rep-0103.html) (right-handed, all joint axes aligned with +Z):
-- Base frame: X forward, Y left, Z up
-- RCM frame: same orientation as base frame
-- End-effector frame: Z forward, X right, Y down
+Follows [REP-103](https://www.ros.org/reps/rep-0103.html) (right-handed, joint axes along `+Z`):
+- **Base & RCM**: `+X` forward, `+Y` left, `+Z` up
+- **End-effector**: `+Z` forward, `+X` right, `+Y` down
 
 <p align="center">
   <a href="images/frames.png"><img src="images/frames.png" alt="REP-103 Coordinate Frames" width="75%"></a>
@@ -108,16 +107,14 @@ Coordinate frames follow [REP-103](https://www.ros.org/reps/rep-0103.html) (righ
 
 ## Usage
 
-See [`urdf/examples`](urdf/examples) for single-arm, cross-generation, and full-system compositions.
-
-Compile a xacro to URDF with [xacrodoc](https://github.com/adamheins/xacrodoc) (or ROS `xacro`):
+Compile with [xacrodoc](https://github.com/adamheins/xacrodoc) (see [`urdf/examples`](urdf/examples) for all compositions):
 
 ```shell
-xacrodoc urdf/examples/02_psm_classic.urdf.xacro -o psm.urdf tool:=cadiere_8mm color:=DaVinciLightBlue
+xacrodoc urdf/examples/02_psm_classic.urdf.xacro -o psm.urdf tool:=cadiere_8mm color:=green
 xacrodoc urdf/examples/08_patient_cart_classic.urdf.xacro -o classic.urdf
 ```
 
-Preview directly with [rv](https://github.com/zixingjiang/robot-viewer):
+Preview with [rv](https://github.com/zixingjiang/robot-viewer):
 
 ```shell
 rv urdf/examples/08_patient_cart_classic.urdf.xacro
@@ -126,13 +123,12 @@ rv urdf/examples/10_surgeon_console.urdf.xacro
 ```
 
 > [!IMPORTANT]
-> When converting URDF to USD for Isaac Lab, turn off [`merge_fixed_joints`](https://isaac-sim.github.io/IsaacLab/main/source/how-to/import_new_asset.html#using-urdf-importer); otherwise virtual frames (`RCM_link`, `ee_link`) will be stripped from the generated USD.
+> Disable [`merge_fixed_joints`](https://isaac-sim.github.io/IsaacLab/main/source/how-to/import_new_asset.html#using-urdf-importer) when converting URDF to USD for Isaac Lab so virtual frames (`RCM_link`, `ee_link`) are preserved.
 
 ## Acknowledgements
 
-- [dvrk_model](https://github.com/jhu-dvrk/dvrk_model) by the Johns Hopkins University dVRK team.
-- [dvrk_env](https://github.com/WPI-AIM/dvrk_env) by the WPI-AIM lab.
+Built on [dvrk_model](https://github.com/jhu-dvrk/dvrk_model) (JHU) and [dvrk_env](https://github.com/WPI-AIM/dvrk_env) (WPI-AIM).
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)

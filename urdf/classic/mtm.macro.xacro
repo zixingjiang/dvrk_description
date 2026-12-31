@@ -1,8 +1,5 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-
-    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
-
 
     <!-- Macro for the surgeon console -->
     <xacro:macro name="surgeon_console_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
@@ -12,58 +9,58 @@
             <child link="${prefix}base_link"/>
             <origin xyz="${xyz}" rpy="${rpy}"/>
         </joint>
-        <xacro:mtm_left_classic 
-            prefix="${prefix}MTML_" 
-            parent_link="${prefix}base_link" 
-            xyz="0 -0.25 1" />
-        <xacro:mtm_right_classic 
-            prefix="${prefix}MTMR_" 
-            parent_link="${prefix}base_link" 
-            xyz="0 0.25 1" />
+        <xacro:mtm_left_classic
+            prefix="${prefix}MTML_"
+            parent_link="${prefix}base_link"
+            xyz="0 -0.25 1"/>
+        <xacro:mtm_right_classic
+            prefix="${prefix}MTMR_"
+            parent_link="${prefix}base_link"
+            xyz="0 0.25 1"/>
     </xacro:macro>
-
 
     <!-- Macro for a complete MTM with the left wrist -->
     <xacro:macro name="mtm_left_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
-        <xacro:mtm_arm_classic 
-            prefix="${prefix}" 
-            parent_link="${parent_link}" 
-            xyz="${xyz}" 
+        <xacro:mtm_arm_classic
+            prefix="${prefix}"
+            parent_link="${parent_link}"
+            xyz="${xyz}"
             rpy="${rpy}"/>
         <xacro:mtm_wrist_left_classic
-            prefix="${prefix}" 
-            parent_link="${prefix}wrist_mount_link"/>
+            prefix="${prefix}"
+            parent_link="${prefix}pitch_elbow_link"
+            xyz="-0.3645 -0.1506 0"
+            rpy="${pi/2} 0 0"/>
     </xacro:macro>
-
 
     <!-- Macro for a complete MTM with the right wrist -->
     <xacro:macro name="mtm_right_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
-        <xacro:mtm_arm_classic 
-            prefix="${prefix}" 
-            parent_link="${parent_link}" 
-            xyz="${xyz}" 
+        <xacro:mtm_arm_classic
+            prefix="${prefix}"
+            parent_link="${parent_link}"
+            xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:mtm_wrist_right_classic 
-            prefix="${prefix}" 
-            parent_link="${prefix}wrist_mount_link"/>
+        <xacro:mtm_wrist_right_classic
+            prefix="${prefix}"
+            parent_link="${prefix}pitch_elbow_link"
+            xyz="-0.3645 -0.1506 0"
+            rpy="${pi/2} 0 0"/>
     </xacro:macro>
-
 
     <!-- Macro for MTM arm without wrist -->
     <xacro:macro name="mtm_arm_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
         <!-- MTM arm links -->
         <link name="${prefix}base_link">
             <visual>
-                <origin xyz="0 0 0.21037" rpy="0 0 ${pi/2}" />
+                <origin xyz="0 0 0.21037" rpy="0 0 ${pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/top_panel.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/top_panel.dae"/>
                 </geometry>
-                <material name="DaVinciWhite"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0.21037" rpy="0 0 0" />
+                <origin xyz="0 0 0.21037" rpy="0 0 ${pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/top_panel.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/top_panel.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -76,14 +73,13 @@
             <visual>
                 <origin rpy="0 0 0" xyz="0.025 0 0.19037"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/yaw.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/yaw.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
                 <origin rpy="0 0 0" xyz="0.025 0 0.19037"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/yaw.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/yaw.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -94,13 +90,12 @@
         <link name="${prefix}pitch_shoulder_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_shoulder.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_shoulder.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_shoulder.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_shoulder.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -111,13 +106,12 @@
         <link name="${prefix}pitch_elbow_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -129,14 +123,13 @@
             <visual>
                 <origin rpy="0 0 ${-pi}" xyz="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_top.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_top.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
                 <origin rpy="0 0 ${-pi}" xyz="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_top.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_top.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -148,22 +141,19 @@
             <visual>
                 <origin rpy="0 0 ${-pi/2}" xyz="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_front.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_front.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
                 <origin rpy="0 0 ${-pi/2}" xyz="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_front.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/pitch_elbow_parallel_front.dae"/>
                 </geometry>
             </collision>
             <inertial>
                 <mass value="0.8"/>
                 <inertia ixx="0.1" ixy="0.0" ixz="0.0" iyy="0.1" iyz="0.0" izz="0.1"/>
             </inertial>
-        </link>
-        <link name="${prefix}wrist_mount_link">
         </link>
         <!-- MTM arm joints -->
         <joint name="${prefix}base_joint" type="fixed">
@@ -213,29 +203,22 @@
             <joint_properties damping="1.0" friction="0.0"/>
             <mimic joint="${prefix}pitch_elbow_joint" multiplier="-1" offset="0"/>
         </joint>
-        <joint name="${prefix}wrist_mount_joint" type="fixed">
-            <parent link="${prefix}pitch_elbow_link"/>
-            <child link="${prefix}wrist_mount_link"/>
-            <origin xyz="-0.3645 -0.1506 0" rpy="${pi/2} 0 0"/>
-        </joint>
     </xacro:macro>
-
 
     <!-- Macro for MTM left wrist -->
     <xacro:macro name="mtm_wrist_left_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
         <!-- MTM wrist left links -->
         <link name="${prefix}wrist_yaw1_link">
             <visual>
-                <origin xyz="0.0 0.0 0.0" rpy="0 0 ${pi}" />
+                <origin xyz="0.0 0.0 0.0" rpy="0 0 ${pi}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
-                <origin xyz="0.0 0.0 0.0" rpy="0 0 ${pi}" />
+                <origin xyz="0.0 0.0 0.0" rpy="0 0 ${pi}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -245,16 +228,15 @@
         </link>
         <link name="${prefix}wrist_pitch_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 ${pi} 0" />
+                <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 ${pi} 0" />
+                <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -265,13 +247,12 @@
         <link name="${prefix}wrist_yaw2_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -281,16 +262,15 @@
         </link>
         <link name="${prefix}wrist_roll_link">
             <visual>
-                <origin xyz="0 0 0.039" rpy="${pi} 0 0" />
+                <origin xyz="0 0 0.039" rpy="${pi} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.dae"/>
                 </geometry>
-                <material name="DaVinciRed"/>
             </visual>
             <collision>
                 <origin rpy="${pi} 0 0" xyz="0 0 0.039"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -302,7 +282,7 @@
         <joint name="${prefix}wrist_yaw1_joint" type="revolute">
             <parent link="${parent_link}"/>
             <child link="${prefix}wrist_yaw1_link"/>
-            <origin xyz="${xyz}" rpy="${rpy}" />
+            <origin xyz="${xyz}" rpy="${rpy}"/>
             <axis xyz="0 0 1"/>
             <limit effort="100.0" lower="${-60/180*pi}" upper="${245/180*pi}" velocity="10"/>
             <joint_properties damping="1.0" friction="0.0"/>
@@ -333,20 +313,18 @@
         </joint>
     </xacro:macro>
 
-
     <!-- Macro for MTM right wrist -->
     <xacro:macro name="mtm_wrist_right_classic" params="prefix parent_link xyz:='0.0 0.0 0.0' rpy:='0.0 0.0 0.0'">
         <!-- MTM wrist right links -->
         <link name="${prefix}wrist_yaw1_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.dae"/>
                 </geometry>
-                <material name="DaVinciMedGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw1.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -357,13 +335,12 @@
         <link name="${prefix}wrist_pitch_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_pitch.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -374,13 +351,12 @@
         <link name="${prefix}wrist_yaw2_link">
             <visual>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_yaw2.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -392,14 +368,13 @@
             <visual>
                 <origin xyz="0 0 0.039" rpy="${pi} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.dae"/>
                 </geometry>
-                <material name="DaVinciRed"/>
             </visual>
             <collision>
                 <origin xyz="0 0 0.039" rpy="${pi} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/mtm/wrist_roll.dae"/>
                 </geometry>
             </collision>
             <inertial>
@@ -411,7 +386,7 @@
         <joint name="${prefix}wrist_yaw1_joint" type="revolute">
             <parent link="${parent_link}"/>
             <child link="${prefix}wrist_yaw1_link"/>
-            <origin xyz="${xyz}" rpy="${rpy}" />
+            <origin xyz="${xyz}" rpy="${rpy}"/>
             <axis xyz="0 0 1"/>
             <limit effort="100.0" lower="${-60/180*pi}" upper="${245/180*pi}" velocity="10"/>
             <joint_properties damping="1.0" friction="0.0"/>
@@ -441,6 +416,5 @@
             <joint_properties damping="1.0" friction="0.0"/>
         </joint>
     </xacro:macro>
-
 
 </robot>

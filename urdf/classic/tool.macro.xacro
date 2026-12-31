@@ -1,86 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
-
     <!-- Macro for the 8mm Small Clip Applier (sca) tool -->
     <xacro:macro name="tool_sca_8mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
-        <xacro:tool_shaft_classic 
-            prefix="${prefix}" 
-            diameter="8mm" 
-            parent_link="${parent_link}" 
-            xyz="${xyz}" 
+        <xacro:tool_shaft_classic
+            prefix="${prefix}"
+            diameter="8mm"
+            parent_link="${parent_link}"
+            xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:tool_wrist_8mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_wrist_8mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_wrist_mount_link"/>
-        <xacro:tool_gripper_sca_8mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_gripper_sca_8mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_gripper_mount_link"/>
     </xacro:macro>
 
     <!-- Macro for the 8mm Cadiere Forceps (cadiere) tool -->
     <xacro:macro name="tool_cadiere_8mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
-        <xacro:tool_shaft_classic 
-            prefix="${prefix}" 
-            diameter="8mm" 
-            parent_link="${parent_link}" 
-            xyz="${xyz}" 
+        <xacro:tool_shaft_classic
+            prefix="${prefix}"
+            diameter="8mm"
+            parent_link="${parent_link}"
+            xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:tool_wrist_8mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_wrist_8mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_wrist_mount_link"/>
-        <xacro:tool_gripper_cadiere_8mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_gripper_cadiere_8mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_gripper_mount_link"/>
     </xacro:macro>
 
     <!-- Macro for the 5mm Round Tip Scissors (rts) tool -->
     <xacro:macro name="tool_rts_5mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
-        <xacro:tool_shaft_classic 
-            prefix="${prefix}" 
-            diameter="5mm" 
-            parent_link="${parent_link}" 
-            xyz="${xyz}" 
+        <xacro:tool_shaft_classic
+            prefix="${prefix}"
+            diameter="5mm"
+            parent_link="${parent_link}"
+            xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:tool_wrist_5mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_wrist_5mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_wrist_mount_link"/>
-        <xacro:tool_gripper_rts_5mm_classic 
-            prefix="${prefix}" 
+        <xacro:tool_gripper_rts_5mm_classic
+            prefix="${prefix}"
             parent_link="${prefix}tool_gripper_mount_link"/>
     </xacro:macro>
 
-
-    <!-- Macro for tool shaft (8mm and 5mm)  -->
+    <!-- Macro for tool housing + shaft (8mm and 5mm, merged into tool_base_link) -->
     <xacro:macro name="tool_shaft_classic" params="prefix diameter parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <link name="${prefix}tool_base_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/base.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/shaft_${diameter}.dae"/>
                 </geometry>
-                <material name="DaVinciLightGray"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/base.stl" />
-                </geometry>
-            </collision>
-        </link>
-        <link name="${prefix}tool_shaft_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/shaft_${diameter}.stl" />
-                </geometry>
-                <material name="DaVinciDarkGray"/>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="0 0 ${pi/2}"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/shaft_${diameter}.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/shaft_${diameter}.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -89,17 +70,12 @@
             <child link="${prefix}tool_base_link"/>
             <origin xyz="${xyz}" rpy="${rpy}"/>
         </joint>
-        <joint name="${prefix}tool_shaft_joint" type="fixed">
-            <parent link="${prefix}tool_base_link"/>
-            <child link="${prefix}tool_shaft_link"/>
-            <origin xyz="0 0 0.0396" rpy="0 0 0"/>
-        </joint>
         <!-- virtual wrist mount link -->
         <link name="${prefix}tool_wrist_mount_link"/>
         <joint name="${prefix}tool_wrist_mount_joint" type="fixed">
-            <parent link="${prefix}tool_shaft_link"/>
+            <parent link="${prefix}tool_base_link"/>
             <child link="${prefix}tool_wrist_mount_link"/>
-            <origin xyz="0 0 0.3675" rpy="0 0 0"/>
+            <origin xyz="0 0 0.4071" rpy="0 0 0"/>
         </joint>
     </xacro:macro>
 
@@ -110,14 +86,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/roll.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/roll.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -125,14 +100,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="${pi/2} 0 ${pi}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/pitch.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="${pi/2} 0 ${pi}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/pitch.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/pitch.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -140,14 +114,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="${pi} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/yaw.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/yaw.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="${pi} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/yaw.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_8mm/yaw.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -182,54 +155,78 @@
         </joint>
     </xacro:macro>
 
-
     <!-- Macro for tool wrist (5mm) -->
     <xacro:macro name="tool_wrist_5mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <!-- 5mm wrist links -->
         <link name="${prefix}tool_wrist_roll_link">
             <visual>
-                <origin xyz="0 0 0.0027" rpy="0 0 0" />
+                <origin xyz="0 0 0.0027" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
+            <collision>
+                <origin xyz="0 0 0.0027" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
+                </geometry>
+            </collision>
         </link>
         <link name="${prefix}tool_wrist_pitch1_link">
             <visual>
-                <origin xyz="0 0 0" rpy="${-pi/2} 0 0" />
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
+                </geometry>
+            </collision>
         </link>
         <link name="${prefix}tool_wrist_yaw1_link">
             <visual>
-                <origin xyz="0 0 0" rpy="${-pi/2} 0 0" />
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
+                </geometry>
+            </collision>
         </link>
         <link name="${prefix}tool_wrist_yaw2_link">
             <visual>
-                <origin xyz="0 0 0" rpy="${-pi/2} 0 0" />
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
+                </geometry>
+            </collision>
         </link>
         <link name="${prefix}tool_wrist_pitch2_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 ${pi/2} 0" />
+                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.stl"/>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
+                </geometry>
+            </collision>
         </link>
         <!-- 5mm wrist joints -->
         <joint name="${prefix}tool_roll_joint" type="revolute">
@@ -277,192 +274,168 @@
     </xacro:macro>
 
     <!-- Macro for Small Clip Applier (sca) gripper (8mm) -->
-    <xacro:macro name="tool_gripper_sca_8mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <xacro:macro name="tool_gripper_sca_8mm_classic" params="prefix parent_link">
         <!-- sca gripper links -->
-        <link name="${prefix}tool_gripper_root_link"/>
         <link name="${prefix}tool_gripper1_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <link name="${prefix}tool_gripper2_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 ${pi} ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_sca_8mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <!-- sca gripper joints -->
-        <joint name="${prefix}tool_gripper_root_joint" type="fixed">
-            <origin xyz="${xyz}" rpy="${rpy}" />
-            <parent link="${parent_link}" />
-            <child link="${prefix}tool_gripper_root_link" />
-        </joint>
         <joint name="${prefix}tool_jaw_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper1_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
             <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="${pi} 0 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper2_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="${pi} 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
             <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
-            <limit lower="0" upper="1" effort="1000" velocity="10" />
+            <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <!-- End-effector link -->
         <link name="${prefix}tool_ee_link"/>
         <joint name="${prefix}tool_ee_joint" type="fixed">
-            <parent link="${prefix}tool_gripper_root_link"/>
+            <parent link="${parent_link}"/>
             <child link="${prefix}tool_ee_link"/>
             <origin xyz="0.005 0 0" rpy="${pi/2} 0 ${pi/2}"/>
         </joint>
     </xacro:macro>
 
     <!-- Macro for Cadiere Forceps (cadiere) gripper (8mm) -->
-    <xacro:macro name="tool_gripper_cadiere_8mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <xacro:macro name="tool_gripper_cadiere_8mm_classic" params="prefix parent_link">
         <!-- cadiere gripper links -->
-        <link name="${prefix}tool_gripper_root_link"/>
         <link name="${prefix}tool_gripper1_link">
             <visual>
-                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <link name="${prefix}tool_gripper2_link">
             <visual>
-                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0.00195" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_cadiere_8mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <!-- cadiere gripper joints -->
-        <joint name="${prefix}tool_gripper_root_joint" type="fixed">
-            <origin xyz="${xyz}" rpy="${rpy}" />
-            <parent link="${parent_link}" />
-            <child link="${prefix}tool_gripper_root_link" />
-        </joint>
         <joint name="${prefix}tool_jaw_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper1_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
             <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="${pi} 0 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper2_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="${pi} 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
             <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
-            <limit lower="0" upper="1" effort="1000" velocity="10" />
+            <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <!-- End-effector link -->
         <link name="${prefix}tool_ee_link"/>
         <joint name="${prefix}tool_ee_joint" type="fixed">
-            <parent link="${prefix}tool_gripper_root_link"/>
+            <parent link="${parent_link}"/>
             <child link="${prefix}tool_ee_link"/>
             <origin xyz="0.005 0 0" rpy="${pi/2} 0 ${pi/2}"/>
         </joint>
     </xacro:macro>
 
     <!-- Macro for Round Tip Scissors (rts) gripper (5mm) -->
-    <xacro:macro name="tool_gripper_rts_5mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <xacro:macro name="tool_gripper_rts_5mm_classic" params="prefix parent_link">
         <!-- rts gripper links -->
-        <link name="${prefix}tool_gripper_root_link"/>
         <link name="${prefix}tool_gripper1_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <link name="${prefix}tool_gripper2_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
                 </geometry>
-                <material name="DaVinciMetallic"/>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}" />
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.stl" />
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
                 </geometry>
             </collision>
         </link>
         <!-- rts gripper joints -->
-        <joint name="${prefix}tool_gripper_root_joint" type="fixed">
-            <origin xyz="${xyz}" rpy="${rpy}" />
-            <parent link="${parent_link}" />
-            <child link="${prefix}tool_gripper_root_link" />
-        </joint>
         <joint name="${prefix}tool_jaw_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper1_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
             <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
-            <origin xyz="0 0 0" rpy="0 ${pi} 0" />
-            <parent link="${prefix}tool_gripper_root_link" />
-            <child link="${prefix}tool_gripper2_link" />
-            <axis xyz="0 0 1" />
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
             <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
-            <limit lower="0" upper="1" effort="1000" velocity="10" />
+            <limit lower="0" upper="1" effort="1000" velocity="10"/>
         </joint>
         <!-- End-effector link -->
         <link name="${prefix}tool_ee_link"/>
         <joint name="${prefix}tool_ee_joint" type="fixed">
-            <parent link="${prefix}tool_gripper_root_link"/>
+            <parent link="${parent_link}"/>
             <child link="${prefix}tool_ee_link"/>
             <origin xyz="0.005 0 0" rpy="${pi/2} ${pi} 0"/>
         </joint>

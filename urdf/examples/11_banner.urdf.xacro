@@ -29,12 +29,15 @@
         parent_link="Classic_SUJ_ecm_mount_link"/>
     <xacro:psm_classic
         prefix="Classic_PSM1_"
+        color="yellow"
         parent_link="Classic_SUJ_psm1_mount_link"/>
     <xacro:psm_classic
         prefix="Classic_PSM2_"
+        color="green"
         parent_link="Classic_SUJ_psm2_mount_link"/>
     <xacro:psm_classic
         prefix="Classic_PSM3_"
+        color="red"
         parent_link="Classic_SUJ_psm3_mount_link"/>
 
     <xacro:suj_si
