@@ -1,28 +1,27 @@
-"""Convert dVRK STL meshes into multi-material Collada (.dae) assets.
+"""Convert dVRK STL and upstream OBJ/STL meshes into multi-material Collada (.dae) assets.
 
-Reads the source STL meshes (from ``meshes/`` while STLs are present, from an
-explicit ``--src`` directory, or checked out from ``--git-ref``), merges rigid
-assemblies that were previously split across fixed URDF links solely for
-per-link coloring, assigns photo-calibrated da Vinci Classic & Si zone
-materials using Collada ``<lambert>`` effects with distinct matte/metallic
-conventions, exports ``meshes/**/*.dae``, and verifies every
-written Collada file by re-importing it and checking bounding boxes and
-``<effect>`` blocks.
+Reads the baseline Classic/Si STL meshes (from ``meshes/`` while STLs are
+present, from an explicit ``--src`` directory, or checked out from ``--git-ref``)
+plus the MIT-licensed high-resolution EndoWrist instruments, Si instrument
+housing, and Si straight endoscope from ``jhu-dvrk/dvrk_model`` (passed via
+``--dvrk-model``). Merges rigid assemblies, normalizes scales/frames into
+REP-103 conventions, cleanly decimates overly dense upstream meshes while
+preserving material boundaries, assigns photo-calibrated da Vinci Classic & Si
+zone materials using Collada ``<lambert>`` effects, exports ``meshes/**/*.dae``,
+and verifies every written Collada file on round-trip re-import.
 
 Runs under Blender 4.x (4.x is required because Blender 5.0 removed Collada
 import/export):
 
     "/Applications/Blender 4.5 LTS.app/Contents/MacOS/Blender" \\
-        -b --factory-startup -P scripts/make_dae_meshes.py
-
-    "/Applications/Blender 4.5 LTS.app/Contents/MacOS/Blender" \\
         -b --factory-startup -P scripts/make_dae_meshes.py -- \\
-        --git-ref ebfb28c
+        --git-ref ebfb28c --dvrk-model /path/to/dvrk_model
 """
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import math
 import pathlib
 import re
@@ -91,8 +90,57 @@ def make_materials() -> dict[str, bpy.types.Material]:
 # Mesh helpers: clean plane bisection, loose-part labeling, face painters
 # ---------------------------------------------------------------------------
 
-def tf(xyz=(0.0, 0.0, 0.0), rpy=(0.0, 0.0, 0.0)) -> Matrix:
-    return Matrix.Translation(xyz) @ Euler(rpy, "XYZ").to_matrix().to_4x4()
+def tf(xyz=(0.0, 0.0, 0.0), rpy=(0.0, 0.0, 0.0), scale: float = 1.0) -> Matrix:
+    mat = Matrix.Translation(xyz) @ Euler(rpy, "XYZ").to_matrix().to_4x4()
+    if scale != 1.0:
+        mat = mat @ Matrix.Scale(scale, 4)
+    return mat
+
+
+def trim_si_straight_tip(mesh: bpy.types.Mesh) -> None:
+    """Trim upstream Si_straight's 60 cm straight tube endcap to match our 397.6 mm ee_link."""
+    for v in mesh.vertices:
+        if v.co.z > 0.50:
+            v.co.z -= 0.2604
+    mesh.update()
+
+
+def extract_si_sterile_adapter_plate(mesh: bpy.types.Mesh) -> None:
+    """Keep only the flat rear mounting plate of si/tool/base.stl and thicken to 11.5 mm sterile adapter."""
+    lbls = loose_labels_by_size(mesh)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    # Part 0 is the old boxy blue shell (778 tris); part 1 is the rear mounting plate (12 tris)
+    del_verts = [bm.verts[i] for i, lbl in enumerate(lbls) if lbl != 1]
+    bmesh.ops.delete(bm, geom=del_verts, context="VERTS")
+    # In base.stl local frame (before Rz(-pi/2)), plate thickness is along +X in [0.0, 0.0025]
+    for v in bm.verts:
+        if v.co.x > 1e-4:
+            v.co.x = 0.0115
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+
+def paint_by_obj_mtl(
+    mtl_map: dict[str, str],
+    default: str = "DVRK Silver",
+) -> Callable[[bpy.types.Mesh], list[str]]:
+    """Map imported OBJ material slot names directly to PALETTE material names."""
+    def _paint(mesh: bpy.types.Mesh) -> list[str]:
+        slot_names = [m.name if m is not None else "" for m in mesh.materials]
+        out: list[str] = []
+        for p in mesh.polygons:
+            raw = slot_names[p.material_index] if p.material_index < len(slot_names) else ""
+            # Match exact name first, then strip any Blender ".001" dedup suffix if not in map
+            if raw in mtl_map:
+                out.append(mtl_map[raw])
+            else:
+                base = re.sub(r"\.\d{3}$", "", raw)
+                out.append(mtl_map.get(base, default))
+        return out
+    return _paint
 
 
 def bisect_mesh_planes(
@@ -411,19 +459,116 @@ def paint_si_pitch3(mesh: bpy.types.Mesh) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Asset build specification:
-#   dst_rel -> list of (src_rel, transform_matrix, painter_fn)
+# Asset build specification
 # ---------------------------------------------------------------------------
 PI = math.pi
 I4 = Matrix.Identity(4)
+R_YAW_MAP = tf(rpy=(0.0, 0.0, -PI / 2))  # upstream wrist_yaw (+Y distal) -> REP-103 (+X distal)
+M_HOUSING_SI = tf((0.0, -0.02921, 0.0), (0.0, 0.0, PI / 2)) @ tf(rpy=(0.0, -PI / 2, PI / 2))
+M_SI_ENDO = tf((0.0, 0.0, -0.1000), (0.0, 0.0, PI))
 
-PartSpec = tuple[str, Matrix, Callable[[bpy.types.Mesh], list[str]]]
+
+@dataclass(frozen=True)
+class PartSpec:
+    src_rel: str
+    xform: Matrix
+    painter: Callable[[bpy.types.Mesh], list[str]]
+    source: str = "repo"  # "repo" (baseline STLs) or "dvrk_model" (upstream jhu-dvrk/dvrk_model)
+    target_tris: int | None = None
+    mesh_filter: Callable[[bpy.types.Mesh], None] | None = None
+
+
+def repo_part(
+    src_rel: str,
+    xform: Matrix,
+    painter: Callable[[bpy.types.Mesh], list[str]],
+    mesh_filter: Callable[[bpy.types.Mesh], None] | None = None,
+) -> PartSpec:
+    return PartSpec(src_rel, xform, painter, source="repo", mesh_filter=mesh_filter)
+
+
+def dvrk_part(
+    src_rel: str,
+    xform: Matrix,
+    painter: Callable[[bpy.types.Mesh], list[str]],
+    target_tris: int | None = None,
+    mesh_filter: Callable[[bpy.types.Mesh], None] | None = None,
+) -> PartSpec:
+    return PartSpec(src_rel, xform, painter, source="dvrk_model", target_tris=target_tris, mesh_filter=mesh_filter)
+
+
+MTL_WRIST_STD = paint_by_obj_mtl(
+    {
+        "tool_wrist": "DVRK Silver",
+        "tool_base.002": "DVRK Silver",
+        "tool_rope": "DVRK SteelDark",
+        "tool__rope": "DVRK SteelDark",
+        "tool_rope.002": "DVRK SteelDark",
+    },
+    default="DVRK Silver",
+)
+
+MTL_WRIST_CAUTERY = paint_by_obj_mtl(
+    {
+        "tool_wrist_transparent": "DVRK SiWhite",       # White ceramic insulator sleeve
+        "tool_wrist_non_transparent": "DVRK Silver",    # Internal stainless hinge pins/pulleys
+        "tool_rope": "DVRK SteelDark",                  # Braided drive cables
+    },
+    default="DVRK Silver",
+)
+
+MTL_HOUSING_SI = paint_by_obj_mtl(
+    {
+        "Shape.035": "DVRK SiBlue",      # Intuitive Si cyan-blue sculpted upper cover
+        "Shape.030": "DVRK SiArmGray",   # Cool-gray lower chassis frame
+        "Shape.037": "DVRK SiWhite",     # White ergonomic side release latches
+        "Shape.031": "DVRK Charcoal",    # Recessed rotary drive disc 1
+        "Shape.032": "DVRK Charcoal",    # Recessed rotary drive disc 2
+        "Shape.033": "DVRK Charcoal",    # Recessed rotary drive disc 3
+        "Shape.034": "DVRK Charcoal",    # Recessed rotary drive disc 4
+    },
+    default="DVRK SiArmGray",
+)
+
+MTL_CAUTERY_HOOK = paint_by_obj_mtl(
+    {
+        "tool_jaw1": "DVRK SiWhite",     # Ceramic insulator collar around yaw hinge
+        "tool_jaw2": "DVRK Silver",      # Distal L-shaped stainless cautery hook
+    },
+    default="DVRK Silver",
+)
+
+MTL_CAUTERY_SPATULA = paint_by_obj_mtl(
+    {
+        "tool_jaw_transparent": "DVRK SiWhite",      # Ceramic insulator collar
+        "tool_jaw_non_transparent": "DVRK Silver",   # Distal stainless spatula blade
+    },
+    default="DVRK Silver",
+)
+
+
+def _si_housing_parts() -> list[PartSpec]:
+    return [
+        repo_part(
+            "si/tool/base.stl",
+            tf((0.0, 0.0, 0.0), (0.0, 0.0, -PI / 2)),
+            paint_solid("DVRK SiWhite"),
+            mesh_filter=extract_si_sterile_adapter_plate,
+        ),
+        dvrk_part(
+            "instruments/housing/Si/housing_Si.obj",
+            M_HOUSING_SI,
+            MTL_HOUSING_SI,
+            target_tris=5500,
+        ),
+    ]
+
 
 ASSETS: dict[str, list[PartSpec]] = {
     # ---- Classic SUJ ----
     # Merged base_link + tower_link (bakes tower_joint offset & visual Rz(-pi/2))
     "classic/suj/tower.dae": [
-        (
+        repo_part(
             "classic/suj/tower.stl",
             tf((0.101313, 0.0, 0.16599999368190765), (0.0, 0.0, -PI / 2)),
             paint_parts(
@@ -443,15 +588,15 @@ ASSETS: dict[str, list[PartSpec]] = {
             ),
         ),
     ],
-    "classic/suj/lift_taller.dae":     [("classic/suj/lift_taller.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw1.dae":            [("classic/suj/yaw1.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw1_longer.dae":     [("classic/suj/yaw1_longer.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw2.dae":            [("classic/suj/yaw2.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw3_ecm.dae":        [("classic/suj/yaw3_ecm.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw3_psm.dae":        [("classic/suj/yaw3_psm.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/suj/yaw3_psm_taller.dae": [("classic/suj/yaw3_psm_taller.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/lift_taller.dae":     [repo_part("classic/suj/lift_taller.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw1.dae":            [repo_part("classic/suj/yaw1.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw1_longer.dae":     [repo_part("classic/suj/yaw1_longer.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw2.dae":            [repo_part("classic/suj/yaw2.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw3_ecm.dae":        [repo_part("classic/suj/yaw3_ecm.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw3_psm.dae":        [repo_part("classic/suj/yaw3_psm.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/suj/yaw3_psm_taller.dae": [repo_part("classic/suj/yaw3_psm_taller.stl", I4, paint_solid("DVRK ClassicGray"))],
     "classic/suj/roll.dae": [
-        (
+        repo_part(
             "classic/suj/roll.stl",
             I4,
             paint_parts({0: "DVRK ClassicGray", 1: "DVRK Silver"}, default="DVRK ClassicGray", expected_parts=2),
@@ -459,130 +604,193 @@ ASSETS: dict[str, list[PartSpec]] = {
     ],
 
     # ---- Classic ECM ----
-    "classic/ecm/base.dae": [("classic/ecm/base.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/ecm/roll.dae": [("classic/ecm/roll.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/ecm/pitch_parallel_front.dae":  [("classic/ecm/pitch_parallel_front.stl", I4, paint_solid("DVRK Black"))],
-    "classic/ecm/pitch_parallel_bottom.dae": [("classic/ecm/pitch_parallel_bottom.stl", I4, paint_solid("DVRK Black"))],
-    "classic/ecm/pitch_parallel_top.dae":    [("classic/ecm/pitch_parallel_top.stl", I4, paint_solid("DVRK Black"))],
-    "classic/ecm/pitch_parallel_back.dae":   [("classic/ecm/pitch_parallel_back.stl", I4, paint_solid("DVRK Black"))],
-    "classic/ecm/pitch_parallel_end.dae":    [("classic/ecm/pitch_parallel_end.stl", I4, paint_classic_ecm_end)],
-    "classic/ecm/insertion.dae":             [("classic/ecm/insertion.stl", I4, paint_solid("DVRK Black"))],
-    "classic/ecm/endoscope.dae":             [("classic/ecm/endoscope.stl", I4, paint_classic_ecm_endoscope)],
+    "classic/ecm/base.dae":                  [repo_part("classic/ecm/base.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/ecm/roll.dae":                  [repo_part("classic/ecm/roll.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/ecm/pitch_parallel_front.dae":  [repo_part("classic/ecm/pitch_parallel_front.stl", I4, paint_solid("DVRK Black"))],
+    "classic/ecm/pitch_parallel_bottom.dae": [repo_part("classic/ecm/pitch_parallel_bottom.stl", I4, paint_solid("DVRK Black"))],
+    "classic/ecm/pitch_parallel_top.dae":    [repo_part("classic/ecm/pitch_parallel_top.stl", I4, paint_solid("DVRK Black"))],
+    "classic/ecm/pitch_parallel_back.dae":   [repo_part("classic/ecm/pitch_parallel_back.stl", I4, paint_solid("DVRK Black"))],
+    "classic/ecm/pitch_parallel_end.dae":    [repo_part("classic/ecm/pitch_parallel_end.stl", I4, paint_classic_ecm_end)],
+    "classic/ecm/insertion.dae":             [repo_part("classic/ecm/insertion.stl", I4, paint_solid("DVRK Black"))],
+    "classic/ecm/endoscope.dae":             [repo_part("classic/ecm/endoscope.stl", I4, paint_classic_ecm_endoscope)],
 
     # ---- Classic PSM ----
-    "classic/psm/base.dae":                  [("classic/psm/base.stl", I4, paint_classic_psm_base)],
-    "classic/psm/roll.dae":                  [("classic/psm/roll.stl", I4, paint_solid("DVRK ClassicGray"))],
-    "classic/psm/pitch_parallel_back.dae":   [("classic/psm/pitch_parallel_back.stl", I4, paint_solid("DVRK Black"))],
-    "classic/psm/pitch_parallel_front.dae":  [("classic/psm/pitch_parallel_front.stl", I4, paint_solid("DVRK Black"))],
-    "classic/psm/pitch_parallel_bottom.dae": [("classic/psm/pitch_parallel_bottom.stl", I4, paint_solid("DVRK Black"))],
-    "classic/psm/pitch_parallel_top.dae":        [("classic/psm/pitch_parallel_top.stl", I4, paint_solid("DVRK Black"))],
-    "classic/psm/pitch_parallel_end_yellow.dae": [("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripYellow"))],
-    "classic/psm/pitch_parallel_end_green.dae":  [("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripGreen"))],
-    "classic/psm/pitch_parallel_end_red.dae":    [("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripRed"))],
-    "classic/psm/insertion.dae":                 [("classic/psm/insertion.stl", I4, paint_classic_psm_insertion)],
+    "classic/psm/base.dae":                      [repo_part("classic/psm/base.stl", I4, paint_classic_psm_base)],
+    "classic/psm/roll.dae":                      [repo_part("classic/psm/roll.stl", I4, paint_solid("DVRK ClassicGray"))],
+    "classic/psm/pitch_parallel_back.dae":       [repo_part("classic/psm/pitch_parallel_back.stl", I4, paint_solid("DVRK Black"))],
+    "classic/psm/pitch_parallel_front.dae":      [repo_part("classic/psm/pitch_parallel_front.stl", I4, paint_solid("DVRK Black"))],
+    "classic/psm/pitch_parallel_bottom.dae":     [repo_part("classic/psm/pitch_parallel_bottom.stl", I4, paint_solid("DVRK Black"))],
+    "classic/psm/pitch_parallel_top.dae":        [repo_part("classic/psm/pitch_parallel_top.stl", I4, paint_solid("DVRK Black"))],
+    "classic/psm/pitch_parallel_end_yellow.dae": [repo_part("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripYellow"))],
+    "classic/psm/pitch_parallel_end_green.dae":  [repo_part("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripGreen"))],
+    "classic/psm/pitch_parallel_end_red.dae":    [repo_part("classic/psm/pitch_parallel_end.stl", I4, paint_classic_psm_end("DVRK StripRed"))],
+    "classic/psm/insertion.dae":                 [repo_part("classic/psm/insertion.stl", I4, paint_classic_psm_insertion)],
 
-    # ---- Classic Tools (merged base + shaft into single multi-material body) ----
+    # ---- Classic Tool Housings/Shafts & 5mm Snake Wrist ----
     "classic/tool/shaft_8mm.dae": [
-        ("classic/tool/base.stl", tf((0.0, 0.0, 0.0), (0.0, 0.0, PI / 2)), paint_classic_tool_base),
-        ("classic/tool/shaft_8mm.stl", tf((0.0, 0.0, 0.0396), (0.0, 0.0, PI / 2)), paint_solid("DVRK Black")),
+        repo_part("classic/tool/base.stl", tf((0.0, 0.0, 0.0), (0.0, 0.0, PI / 2)), paint_classic_tool_base),
+        repo_part("classic/tool/shaft_8mm.stl", tf((0.0, 0.0, 0.0396), (0.0, 0.0, PI / 2)), paint_solid("DVRK Black")),
     ],
     "classic/tool/shaft_5mm.dae": [
-        ("classic/tool/base.stl", tf((0.0, 0.0, 0.0), (0.0, 0.0, PI / 2)), paint_classic_tool_base),
-        ("classic/tool/shaft_5mm.stl", tf((0.0, 0.0, 0.0396), (0.0, 0.0, PI / 2)), paint_solid("DVRK Black")),
+        repo_part("classic/tool/base.stl", tf((0.0, 0.0, 0.0), (0.0, 0.0, PI / 2)), paint_classic_tool_base),
+        repo_part("classic/tool/shaft_5mm.stl", tf((0.0, 0.0, 0.0396), (0.0, 0.0, PI / 2)), paint_solid("DVRK Black")),
     ],
-    "classic/tool/wrist_8mm/roll.dae": [
-        (
-            "classic/tool/wrist_8mm/roll.stl",
-            I4,
-            paint_parts({0: "DVRK Silver", 1: "DVRK SteelDark"}, default="DVRK Silver", expected_parts=2),
-        ),
-    ],
-    "classic/tool/wrist_8mm/pitch.dae":     [("classic/tool/wrist_8mm/pitch.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_8mm/yaw.dae":       [("classic/tool/wrist_8mm/yaw.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_5mm/roll.dae":      [("classic/tool/wrist_5mm/roll.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_5mm/pitch1.dae":    [("classic/tool/wrist_5mm/pitch1.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_5mm/yaw1.dae":      [("classic/tool/wrist_5mm/yaw1.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_5mm/yaw2.dae":      [("classic/tool/wrist_5mm/yaw2.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/wrist_5mm/pitch2.dae":    [("classic/tool/wrist_5mm/pitch2.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/gripper_sca_8mm.dae":     [("classic/tool/gripper_sca_8mm.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/gripper_cadiere_8mm.dae": [("classic/tool/gripper_cadiere_8mm.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/tool/gripper_rts_5mm.dae":     [("classic/tool/gripper_rts_5mm.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/wrist_5mm/roll.dae":      [repo_part("classic/tool/wrist_5mm/roll.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/wrist_5mm/pitch1.dae":    [repo_part("classic/tool/wrist_5mm/pitch1.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/wrist_5mm/yaw1.dae":      [repo_part("classic/tool/wrist_5mm/yaw1.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/wrist_5mm/yaw2.dae":      [repo_part("classic/tool/wrist_5mm/yaw2.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/wrist_5mm/pitch2.dae":    [repo_part("classic/tool/wrist_5mm/pitch2.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/tool/gripper_rts_5mm.dae":     [repo_part("classic/tool/gripper_rts_5mm.stl", I4, paint_solid("DVRK Silver"))],
 
     # ---- Classic MTM (bead-blasted machined aluminum + dark actuator housings) ----
-    "classic/mtm/top_panel.dae": [("classic/mtm/top_panel.stl", I4, paint_solid("DVRK Aluminum"))],
+    "classic/mtm/top_panel.dae": [repo_part("classic/mtm/top_panel.stl", I4, paint_solid("DVRK Aluminum"))],
     "classic/mtm/yaw.dae": [
-        (
+        repo_part(
             "classic/mtm/yaw.stl",
             I4,
             paint_parts({0: "DVRK Aluminum", 1: "DVRK Aluminum"}, default="DVRK Aluminum", expected_parts=2),
         ),
     ],
-    "classic/mtm/pitch_shoulder.dae":             [("classic/mtm/pitch_shoulder.stl", I4, paint_solid("DVRK Aluminum"))],
-    "classic/mtm/pitch_elbow.dae":                [("classic/mtm/pitch_elbow.stl", I4, paint_solid("DVRK Aluminum"))],
-    "classic/mtm/pitch_elbow_parallel_top.dae":   [("classic/mtm/pitch_elbow_parallel_top.stl", I4, paint_solid("DVRK Aluminum"))],
-    "classic/mtm/pitch_elbow_parallel_front.dae": [("classic/mtm/pitch_elbow_parallel_front.stl", I4, paint_solid("DVRK Silver"))],
-    "classic/mtm/wrist_yaw1.dae":                 [("classic/mtm/wrist_yaw1.stl", I4, paint_solid("DVRK Aluminum"))],
-    "classic/mtm/wrist_pitch.dae":                [("classic/mtm/wrist_pitch.stl", I4, paint_solid("DVRK Charcoal"))],
+    "classic/mtm/pitch_shoulder.dae":             [repo_part("classic/mtm/pitch_shoulder.stl", I4, paint_solid("DVRK Aluminum"))],
+    "classic/mtm/pitch_elbow.dae":                [repo_part("classic/mtm/pitch_elbow.stl", I4, paint_solid("DVRK Aluminum"))],
+    "classic/mtm/pitch_elbow_parallel_top.dae":   [repo_part("classic/mtm/pitch_elbow_parallel_top.stl", I4, paint_solid("DVRK Aluminum"))],
+    "classic/mtm/pitch_elbow_parallel_front.dae": [repo_part("classic/mtm/pitch_elbow_parallel_front.stl", I4, paint_solid("DVRK Silver"))],
+    "classic/mtm/wrist_yaw1.dae":                 [repo_part("classic/mtm/wrist_yaw1.stl", I4, paint_solid("DVRK Aluminum"))],
+    "classic/mtm/wrist_pitch.dae":                [repo_part("classic/mtm/wrist_pitch.stl", I4, paint_solid("DVRK Charcoal"))],
     "classic/mtm/wrist_yaw2.dae": [
-        (
+        repo_part(
             "classic/mtm/wrist_yaw2.stl",
             I4,
             paint_parts({0: "DVRK Aluminum", 1: "DVRK Silver"}, default="DVRK Aluminum", expected_parts=2),
         ),
     ],
-    "classic/mtm/wrist_roll.dae": [("classic/mtm/wrist_roll.stl", I4, paint_classic_mtm_wrist_roll)],
+    "classic/mtm/wrist_roll.dae": [repo_part("classic/mtm/wrist_roll.stl", I4, paint_classic_mtm_wrist_roll)],
 
     # ---- Si SUJ ----
-    # Merged base_link (base.stl) + tower_link (tower.stl at z=+0.153)
     "si/suj/tower.dae": [
-        ("si/suj/base.stl", I4, paint_solid("DVRK SlateGray")),
-        ("si/suj/tower.stl", tf((0.0, 0.0, 0.153)), paint_si_suj_tower_column),
+        repo_part("si/suj/base.stl", I4, paint_solid("DVRK SlateGray")),
+        repo_part("si/suj/tower.stl", tf((0.0, 0.0, 0.153)), paint_si_suj_tower_column),
     ],
-    "si/suj/lift_ecm.dae":   [("si/suj/lift_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/lift_psm12.dae": [("si/suj/lift_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/lift_psm3.dae":  [("si/suj/lift_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw0_psm3.dae":  [("si/suj/yaw0_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw1_ecm.dae":   [("si/suj/yaw1_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw1_psm12.dae": [("si/suj/yaw1_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw1_psm3.dae":  [("si/suj/yaw1_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw2_ecm.dae":   [("si/suj/yaw2_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw2_psm.dae":   [("si/suj/yaw2_psm.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw3_ecm.dae":   [("si/suj/yaw3_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw3_psm12.dae": [("si/suj/yaw3_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/suj/yaw3_psm3.dae":  [("si/suj/yaw3_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/lift_ecm.dae":   [repo_part("si/suj/lift_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/lift_psm12.dae": [repo_part("si/suj/lift_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/lift_psm3.dae":  [repo_part("si/suj/lift_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw0_psm3.dae":  [repo_part("si/suj/yaw0_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw1_ecm.dae":   [repo_part("si/suj/yaw1_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw1_psm12.dae": [repo_part("si/suj/yaw1_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw1_psm3.dae":  [repo_part("si/suj/yaw1_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw2_ecm.dae":   [repo_part("si/suj/yaw2_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw2_psm.dae":   [repo_part("si/suj/yaw2_psm.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw3_ecm.dae":   [repo_part("si/suj/yaw3_ecm.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw3_psm12.dae": [repo_part("si/suj/yaw3_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/suj/yaw3_psm3.dae":  [repo_part("si/suj/yaw3_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
 
     # ---- Si PSM / ECM ----
-    "si/psm_ecm/base.dae":          [("si/psm_ecm/base.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/psm_ecm/roll.dae":          [("si/psm_ecm/roll.stl", I4, paint_si_roll)],
-    "si/psm_ecm/pitch1.dae":        [("si/psm_ecm/pitch1.stl", I4, paint_solid("DVRK SiArmGray"))],
-    "si/psm_ecm/pitch2.dae":        [("si/psm_ecm/pitch2.stl", I4, paint_solid("DVRK SiArmGray"))],
-    "si/psm_ecm/pitch3.dae":        [("si/psm_ecm/pitch3.stl", I4, paint_si_pitch3)],
-    "si/psm_ecm/insertion.dae":     [("si/psm_ecm/insertion.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/psm_ecm/insertion_ecm.dae": [("si/psm_ecm/insertion_ecm.stl", I4, paint_solid("DVRK ColumnGray"))],
-    "si/psm_ecm/endoscope.dae":     [("si/psm_ecm/endoscope.stl", I4, paint_si_ecm_endoscope)],
+    "si/psm_ecm/base.dae":          [repo_part("si/psm_ecm/base.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/psm_ecm/roll.dae":          [repo_part("si/psm_ecm/roll.stl", I4, paint_si_roll)],
+    "si/psm_ecm/pitch1.dae":        [repo_part("si/psm_ecm/pitch1.stl", I4, paint_solid("DVRK SiArmGray"))],
+    "si/psm_ecm/pitch2.dae":        [repo_part("si/psm_ecm/pitch2.stl", I4, paint_solid("DVRK SiArmGray"))],
+    "si/psm_ecm/pitch3.dae":        [repo_part("si/psm_ecm/pitch3.stl", I4, paint_si_pitch3)],
+    "si/psm_ecm/insertion.dae":     [repo_part("si/psm_ecm/insertion.stl", I4, paint_solid("DVRK SiWhite"))],
+    "si/psm_ecm/insertion_ecm.dae": [repo_part("si/psm_ecm/insertion_ecm.stl", I4, paint_solid("DVRK ColumnGray"))],
+    # Upgraded Si HD straight endoscope from jhu-dvrk/dvrk_model (5 merged parts, aligned to clamp & ee_link)
+    "si/psm_ecm/endoscope.dae": [
+        dvrk_part("endoscopes/Si_straight/Si_straight_body.stl",  M_SI_ENDO, paint_solid("DVRK Charcoal")),
+        dvrk_part("endoscopes/Si_straight/Si_straight_black.stl", M_SI_ENDO, paint_solid("DVRK Black")),
+        dvrk_part("endoscopes/Si_straight/Si_straight_green.stl", M_SI_ENDO, paint_solid("DVRK StripGreen")),
+        dvrk_part("endoscopes/Si_straight/Si_straight_metal.stl", M_SI_ENDO, paint_solid("DVRK Silver"), mesh_filter=trim_si_straight_tip),
+        dvrk_part("endoscopes/Si_straight/Si_straight_lens.stl",  M_SI_ENDO, paint_solid("DVRK Black"),  mesh_filter=trim_si_straight_tip),
+    ],
 
-    # ---- Si Tools ----
-    # Merged base + shaft into single multi-material body
+    # ---- Si Tool Housings + Shafts (upgraded sculpted housing_Si from jhu-dvrk/dvrk_model) ----
     "si/tool/shaft_8mm.dae": [
-        (
-            "si/tool/base.stl",
-            tf((0.0, 0.0, 0.0), (0.0, 0.0, -PI / 2)),
-            paint_parts({0: "DVRK SiBlue", 1: "DVRK SiWhite"}, default="DVRK SiBlue", expected_parts=2),
-        ),
-        (
-            "si/tool/shaft_8mm.stl",
-            tf((0.0, -0.02921, 0.04388)),
-            paint_solid("DVRK Black"),
+        *_si_housing_parts(),
+        repo_part("si/tool/shaft_8mm.stl", tf((0.0, -0.02921, 0.04388)), paint_solid("DVRK Black")),
+    ],
+    "si/tool/shaft_5mm.dae": [
+        *_si_housing_parts(),
+        repo_part("classic/tool/shaft_5mm.stl", tf((0.0, -0.02921, 0.04326)), paint_solid("DVRK Black")),
+    ],
+
+    # ---- Shared 8mm EndoWrist Assemblies (jhu-dvrk/dvrk_model, generation-agnostic, baked into REP-103) ----
+    "tool/wrist_8mm/roll.dae": [
+        dvrk_part(
+            "instruments/roll/4162/roll_4162_base.obj",
+            tf((0.0, 0.0, 0.00882), (0.0, 0.0, PI / 2)),
+            MTL_WRIST_STD,
+            target_tris=3000,
         ),
     ],
-    # Merged wrist roll clevis + pitch_shaft pin
-    "si/tool/wrist_8mm/roll.dae": [
-        ("si/tool/wrist_8mm/roll.stl", tf((0.0, 0.0, 0.0), (0.0, 0.0, -PI / 2)), paint_solid("DVRK Silver")),
-        ("si/tool/wrist_8mm/pitch_shaft.stl", tf((0.0, 0.0, 0.009), (0.0, 0.0, -PI / 2)), paint_solid("DVRK SteelDark")),
+    # Wrist family 0091 (9.1 mm): sca_8mm, lnd_8mm, rts_8mm, cadiere_8mm, mcs_8mm
+    "tool/wrist_0091/pitch.dae": [
+        dvrk_part("instruments/wrist_pitch/0091/wrist_pitch_0091.obj", tf((0.0295, 0.0, 0.0), (0.0, PI / 2, PI / 2), 0.1), MTL_WRIST_STD, target_tris=3500),
     ],
-    "si/tool/wrist_8mm/pitch.dae":  [("si/tool/wrist_8mm/pitch.stl", I4, paint_solid("DVRK Silver"))],
-    "si/tool/wrist_8mm/yaw.dae":    [("si/tool/wrist_8mm/yaw.stl", I4, paint_solid("DVRK Silver"))],
-    "si/tool/gripper_lnd_8mm.dae":  [("si/tool/gripper_lnd_8mm.stl", I4, paint_solid("DVRK Silver"))],
+    "tool/wrist_0091/yaw.dae": [
+        dvrk_part("instruments/wrist_yaw/0091/wrist_yaw_0091.obj", R_YAW_MAP @ tf((0.0, 0.0, -0.000236)), paint_solid("DVRK Silver")),
+    ],
+    # Wrist family 0093 (9.3 mm, ceramic-insulated): pch_8mm, pcs_8mm
+    "tool/wrist_0093/pitch.dae": [
+        dvrk_part("instruments/wrist_pitch/0093/wrist_pitch_0093.obj", tf((0.026801, 0.0, 0.0), (0.0, PI / 2, PI / 2), 0.1), MTL_WRIST_CAUTERY, target_tris=3500),
+    ],
+    "tool/wrist_0093/yaw.dae": [
+        dvrk_part("instruments/wrist_yaw/0093/wrist_yaw_0093.obj", R_YAW_MAP @ tf((0.0, 0.0175, 0.0), (0.0, PI, PI), 0.1), paint_solid("DVRK Silver")),
+    ],
+    # Wrist family 0100 (10.0 mm): msnd_8mm
+    "tool/wrist_0100/pitch.dae": [
+        dvrk_part("instruments/wrist_pitch/0100/wrist_pitch_0100.obj", tf((0.021, 0.0, 0.0), (0.0, PI / 2, PI / 2), 0.1), MTL_WRIST_STD, target_tris=3500),
+    ],
+    "tool/wrist_0100/yaw.dae": [
+        dvrk_part("instruments/wrist_yaw/0100/wrist_yaw_0100.obj", R_YAW_MAP @ tf((-0.000236, -0.010278, 0.0), (PI, 0.0, PI), 0.1), paint_solid("DVRK Silver")),
+    ],
+    # Wrist family 0107 (10.7 mm): prograsp_8mm, mbf_8mm, mlca_8mm
+    "tool/wrist_0107/pitch.dae": [
+        dvrk_part("instruments/wrist_pitch/0107/wrist_pitch_0107.obj", tf((0.039, 0.0, 0.0), (0.0, PI / 2, PI / 2), 0.1), MTL_WRIST_STD, target_tris=3500),
+    ],
+    "tool/wrist_0107/yaw.dae": [
+        dvrk_part("instruments/wrist_yaw/0107/wrist_yaw_0107.obj", R_YAW_MAP @ tf((0.0, -0.0206, -0.00005065), (PI, 0.0, PI), 0.1), paint_solid("DVRK Silver")),
+    ],
+    # Wrist family 0112 (11.2 mm): mnd_8mm
+    "tool/wrist_0112/pitch.dae": [
+        dvrk_part("instruments/wrist_pitch/0112/wrist_pitch_0112.obj", tf((0.02375, 0.0, 0.0), (0.0, PI / 2, PI / 2), 0.1), MTL_WRIST_STD, target_tris=3500),
+    ],
+    "tool/wrist_0112/yaw.dae": [
+        dvrk_part("instruments/wrist_yaw/0112/wrist_yaw_0112.obj", R_YAW_MAP @ tf((0.0, -0.0126, 0.0), (PI, 0.0, PI), 0.1), paint_solid("DVRK Silver")),
+    ],
+
+    # ---- Shared 8mm EndoWrist Tips (jaw1 opens toward +Z, jaw2 opens toward -Z; zero URDF origin needed) ----
+    # 003: Small Clip Applier (sca_8mm)
+    "tool/tips/sca_8mm_jaw1.dae": [dvrk_part("instruments/tip/003/tip_003_1.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/sca_8mm_jaw2.dae": [dvrk_part("instruments/tip/003/tip_003_2.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    # 006: Large Needle Driver (lnd_8mm)
+    "tool/tips/lnd_8mm_jaw1.dae": [dvrk_part("instruments/tip/006/tip_006_1.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/lnd_8mm_jaw2.dae": [dvrk_part("instruments/tip/006/tip_006_2.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    # 007: 8mm Round Tip Scissors (rts_8mm)
+    "tool/tips/rts_8mm_jaw1.dae": [dvrk_part("instruments/tip/007/tip_007_1.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/rts_8mm_jaw2.dae": [dvrk_part("instruments/tip/007/tip_007_2.obj", R_YAW_MAP, paint_solid("DVRK Silver"), target_tris=4000)],
+    # 049: Cadiere Forceps (cadiere_8mm)
+    "tool/tips/cadiere_8mm_jaw1.dae": [dvrk_part("instruments/tip/049/tip_049_1.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/cadiere_8mm_jaw2.dae": [dvrk_part("instruments/tip/049/tip_049_2.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 093: ProGrasp Forceps (prograsp_8mm — swapped so jaw1 opens +Z, jaw2 opens -Z)
+    "tool/tips/prograsp_8mm_jaw1.dae": [dvrk_part("instruments/tip/093/tip_093_2.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, 0.0, PI), 0.001), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/prograsp_8mm_jaw2.dae": [dvrk_part("instruments/tip/093/tip_093_1.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, 0.0, PI), 0.001), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 172: Maryland Bipolar Forceps (mbf_8mm)
+    "tool/tips/mbf_8mm_jaw1.dae": [dvrk_part("instruments/tip/172/tip_172_1.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, PI, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/mbf_8mm_jaw2.dae": [dvrk_part("instruments/tip/172/tip_172_2.obj", R_YAW_MAP @ tf((0.0, 0.021, 0.0), (0.0, PI, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 179: Monopolar Curved Scissors (mcs_8mm — swapped so jaw1 opens +Z, jaw2 opens -Z)
+    "tool/tips/mcs_8mm_jaw1.dae": [dvrk_part("instruments/tip/179/tip_179_2.obj", R_YAW_MAP @ tf((0.0, 0.01305, 0.0), (0.0, 0.0, PI), 0.001), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/mcs_8mm_jaw2.dae": [dvrk_part("instruments/tip/179/tip_179_1.obj", R_YAW_MAP @ tf((0.0, 0.01305, 0.0), (0.0, 0.0, PI), 0.001), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 183: Permanent Cautery Hook (pch_8mm — fixed single tip)
+    "tool/tips/pch_8mm.dae": [dvrk_part("instruments/tip/183/tip_183.obj", R_YAW_MAP @ tf((0.0, 0.0160768, -0.00015), (0.0, 0.0, PI), 0.1), MTL_CAUTERY_HOOK, target_tris=4000)],
+    # 184: Permanent Cautery Spatula (pcs_8mm — fixed single tip)
+    "tool/tips/pcs_8mm.dae": [dvrk_part("instruments/tip/184/tip_184.obj", R_YAW_MAP @ tf((0.0, 0.0160768, -0.00015), (0.0, 0.0, PI), 0.1), MTL_CAUTERY_SPATULA, target_tris=4000)],
+    # 194: Mega Needle Driver (mnd_8mm — swapped so jaw1 opens +Z, jaw2 opens -Z)
+    "tool/tips/mnd_8mm_jaw1.dae": [dvrk_part("instruments/tip/194/tip_194_2.obj", R_YAW_MAP @ tf((0.0, 0.0127, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/mnd_8mm_jaw2.dae": [dvrk_part("instruments/tip/194/tip_194_1.obj", R_YAW_MAP @ tf((0.0, 0.0127, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 309: Mega SutureCut Needle Driver (msnd_8mm — swapped so jaw1 opens +Z, jaw2 opens -Z)
+    "tool/tips/msnd_8mm_jaw1.dae": [dvrk_part("instruments/tip/309/tip_309_2.obj", R_YAW_MAP @ tf((0.0, 0.0108, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/msnd_8mm_jaw2.dae": [dvrk_part("instruments/tip/309/tip_309_1.obj", R_YAW_MAP @ tf((0.0, 0.0108, 0.0), (0.0, 0.0, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    # 327: Medium-Large Clip Applier (mlca_8mm)
+    "tool/tips/mlca_8mm_jaw1.dae": [dvrk_part("instruments/tip/327/tip_327_1.obj", R_YAW_MAP @ tf((0.0, 0.0222, 0.0), (0.0, PI, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
+    "tool/tips/mlca_8mm_jaw2.dae": [dvrk_part("instruments/tip/327/tip_327_2.obj", R_YAW_MAP @ tf((0.0, 0.0222, 0.0), (0.0, PI, PI), 0.1), paint_solid("DVRK Silver"), target_tris=4000)],
 }
 
 
@@ -603,8 +811,99 @@ def world_bounds_and_tris(obj: bpy.types.Object) -> tuple[np.ndarray, np.ndarray
     return co.min(0), co.max(0), tris
 
 
+def import_part_object(src_path: pathlib.Path) -> bpy.types.Object:
+    """Import an STL or OBJ file preserving raw file XYZ coordinates as a single mesh object."""
+    before = set(bpy.data.objects)
+    ext = src_path.suffix.lower()
+    if ext == ".stl":
+        bpy.ops.wm.stl_import(filepath=str(src_path))
+    elif ext == ".obj":
+        # forward_axis='Y', up_axis='Z' preserves raw OBJ (x, y, z) identically in Blender 4.x
+        bpy.ops.wm.obj_import(filepath=str(src_path), forward_axis="Y", up_axis="Z")
+    else:
+        raise ValueError(f"unsupported mesh format: {src_path}")
+
+    new_objs = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    assert new_objs, f"no mesh imported from {src_path}"
+    for o in list(bpy.data.objects):
+        o.select_set(False)
+    if len(new_objs) > 1:
+        bpy.context.view_layer.objects.active = new_objs[0]
+        for o in new_objs:
+            o.select_set(True)
+        bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active
+    else:
+        ob = new_objs[0]
+        bpy.context.view_layer.objects.active = ob
+        ob.select_set(True)
+
+    # Bake any object transform into mesh data so vertex coords are strictly local
+    if ob.matrix_world != I4:
+        ob.data.transform(ob.matrix_world)
+        ob.matrix_world = I4
+    return ob
+
+
+def decimate_preserving_materials(
+    ob: bpy.types.Object,
+    face_names: list[str],
+    target_tris: int,
+    mats: dict[str, bpy.types.Material],
+) -> list[str]:
+    """Weld duplicate vertices, assign palette materials, collapse-decimate, and return updated face labels."""
+    mesh = ob.data
+    cur_tris = sum(len(p.vertices) - 2 for p in mesh.polygons)
+    if cur_tris <= target_tris:
+        return face_names
+
+    # Assign our palette materials onto the mesh before decimation so delimit={'MATERIAL'} protects every seam
+    uniq_mats: list[str] = []
+    idx_map: dict[str, int] = {}
+    for mn in face_names:
+        if mn not in idx_map:
+            idx_map[mn] = len(uniq_mats)
+            uniq_mats.append(mn)
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.faces.ensure_lookup_table()
+    for f, mn in zip(bm.faces, face_names):
+        f.material_index = idx_map[mn]
+    # Weld OBJ split seams cleanly without touching geometry silhouette
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+
+    # IMPORTANT: populate mesh.materials BEFORE bm.to_mesh(mesh); calling
+    # mesh.materials.clear() AFTER to_mesh() zeroes every polygon's material_index!
+    mesh.materials.clear()
+    for mn in uniq_mats:
+        mesh.materials.append(mats[mn])
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+    # Apply COLLAPSE decimation respecting material seams
+    ratio = max(0.01, min(1.0, target_tris / float(max(1, len(mesh.polygons)))))
+    for o in bpy.data.objects:
+        o.select_set(o == ob)
+    bpy.context.view_layer.objects.active = ob
+    mod = ob.modifiers.new("Decimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = ratio
+    mod.delimit = {"MATERIAL"}
+    mod.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+    mesh = ob.data
+    out_names = [uniq_mats[p.material_index] for p in mesh.polygons]
+    assert set(out_names) == set(uniq_mats), f"decimation dropped materials: {set(uniq_mats) - set(out_names)}"
+    return out_names
+
+
 def build_asset(
     src_root: pathlib.Path,
+    dvrk_model_root: pathlib.Path | None,
     dst_rel: str,
     parts: list[PartSpec],
     mats: dict[str, bpy.types.Material],
@@ -618,25 +917,43 @@ def build_asset(
     merged_face_mat_idx: list[int] = []
     bm_merged = bmesh.new()
 
-    for src_rel, xform, painter in parts:
-        src_path = src_root / src_rel
-        assert src_path.is_file(), f"missing source STL: {src_path}"
-        bpy.ops.wm.stl_import(filepath=str(src_path))
-        ob = bpy.context.selected_objects[0]
+    for part in parts:
+        if part.source == "dvrk_model":
+            assert dvrk_model_root is not None, (
+                f"{dst_rel} requires --dvrk-model pointing to a jhu-dvrk/dvrk_model checkout"
+            )
+            src_path = dvrk_model_root / "meshes" / part.src_rel
+        else:
+            src_path = src_root / part.src_rel
+        assert src_path.is_file(), f"missing source mesh: {src_path}"
+
+        ob = import_part_object(src_path)
         mesh = ob.data
-        face_names = painter(mesh)
+        if part.mesh_filter is not None:
+            part.mesh_filter(mesh)
+
+        face_names = part.painter(mesh)
         assert len(face_names) == len(mesh.polygons)
 
-        for mn in face_names:
+        if part.target_tris is not None:
+            face_names = decimate_preserving_materials(ob, face_names, part.target_tris, mats)
+            mesh = ob.data
+
+        # Ensure every polygon is a triangle before appending to bm_merged so face counts stay 1:1
+        bm_part = bmesh.new()
+        bm_part.from_mesh(mesh)
+        bm_part.faces.ensure_lookup_table()
+        # Store target material index on each face before triangulate (triangulate propagates material_index!)
+        for f, mn in zip(bm_part.faces, face_names):
             if mn not in mat_to_idx:
                 mat_to_idx[mn] = len(used_mats)
                 used_mats.append(mn)
-            merged_face_mat_idx.append(mat_to_idx[mn])
-
-        bm_part = bmesh.new()
-        bm_part.from_mesh(mesh)
-        if xform != I4:
-            bmesh.ops.transform(bm_part, matrix=xform, verts=bm_part.verts)
+            f.material_index = mat_to_idx[mn]
+        bmesh.ops.triangulate(bm_part, faces=bm_part.faces)
+        if part.xform != I4:
+            bmesh.ops.transform(bm_part, matrix=part.xform, verts=bm_part.verts)
+        bm_part.faces.ensure_lookup_table()
+        merged_face_mat_idx.extend(f.material_index for f in bm_part.faces)
 
         tmp_mesh = bpy.data.meshes.new("_tmp_part")
         bm_part.to_mesh(tmp_mesh)
@@ -646,6 +963,9 @@ def build_asset(
 
         bpy.data.objects.remove(ob, do_unlink=True)
         bpy.data.meshes.remove(mesh)
+        # Drop any temporary imported OBJ materials
+        for m in [m for m in bpy.data.materials if m.users == 0 and m.name not in PALETTE]:
+            bpy.data.materials.remove(m)
 
     bm_merged.faces.ensure_lookup_table()
     assert len(bm_merged.faces) == len(merged_face_mat_idx)
@@ -725,6 +1045,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build multi-material Collada (.dae) meshes for dvrk_description.")
     parser.add_argument("--src", type=pathlib.Path, default=None, help="Directory mirroring meshes/ with source .stl files.")
     parser.add_argument("--git-ref", default=None, help="Git ref containing original meshes/**/*.stl (fallback: ebfb28c).")
+    parser.add_argument(
+        "--dvrk-model",
+        type=pathlib.Path,
+        default=None,
+        help="Path to a checkout of jhu-dvrk/dvrk_model (with Git LFS meshes) for Si endoscope/housing & 8mm EndoWrist tools.",
+    )
     parser.add_argument("--only", nargs="+", default=None, help="Optional subset of relative .dae paths to build.")
     return parser.parse_args(argv)
 
@@ -736,6 +1062,8 @@ def main() -> None:
             "run with Blender 4.x (e.g. Blender 4.5 LTS)."
         )
     args = parse_args()
+    if args.dvrk_model is not None:
+        assert (args.dvrk_model / "meshes").is_dir(), f"--dvrk-model missing meshes/: {args.dvrk_model}"
     src_root, td = resolve_src_dir(args.src, args.git_ref)
     try:
         targets = args.only or list(ASSETS)
@@ -747,7 +1075,7 @@ def main() -> None:
 
         built: dict[str, tuple[np.ndarray, np.ndarray, int, list[str]]] = {}
         for dst_rel in targets:
-            lo, hi, tris, used_mats = build_asset(src_root, dst_rel, ASSETS[dst_rel], mats)
+            lo, hi, tris, used_mats = build_asset(src_root, args.dvrk_model, dst_rel, ASSETS[dst_rel], mats)
             built[dst_rel] = (lo, hi, tris, used_mats)
             kb = (MESH_DIR / dst_rel).stat().st_size / 1024.0
             print(f"wrote meshes/{dst_rel:<38s} {tris:6d} tris  {kb:7.1f} KB  [{', '.join(used_mats)}]")

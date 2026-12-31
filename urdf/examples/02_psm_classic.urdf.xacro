@@ -6,7 +6,8 @@
 
         Arguments:
             color:=     arm color strip: yellow (default, PSM1), green (PSM2), or red (PSM3)
-            tool:=      sca_8mm (default), cadiere_8mm, rts_5mm, or none
+            tool:=      sca_8mm (default), lnd_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
+                        mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, mlca_8mm, or none
             show_RCM:=  true (default) to display a red sphere at the RCM, or false
     -->
 

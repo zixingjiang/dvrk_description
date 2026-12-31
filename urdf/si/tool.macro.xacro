@@ -1,34 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- Macro for 8mm large needle driver (Si generation) -->
-    <xacro:macro name="tool_lnd_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
-        <xacro:tool_shaft_si
-            prefix="${prefix}"
-            parent_link="${parent_link}"
-            xyz="${xyz}"
-            rpy="${rpy}"/>
-        <xacro:tool_wrist_8mm_si
-            prefix="${prefix}"
-            parent_link="${prefix}tool_wrist_mount_link"/>
-        <xacro:tool_gripper_lnd_8mm_si
-            prefix="${prefix}"
-            parent_link="${prefix}tool_gripper_mount_link"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/common/tool.macro.xacro"/>
+
+    <!-- Unified dispatcher for any Si-generation instrument (all 13 tools + none) -->
+    <xacro:macro name="tool_si" params="prefix tool:='lnd_8mm' parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:if value="${tool == 'rts_5mm'}">
+            <xacro:tool_shaft_si
+                prefix="${prefix}"
+                diameter="5mm"
+                parent_link="${parent_link}"
+                xyz="${xyz}"
+                rpy="${rpy}"/>
+            <xacro:tool_wrist_5mm
+                prefix="${prefix}"
+                parent_link="${prefix}tool_wrist_mount_link"/>
+            <xacro:tool_gripper_rts_5mm
+                prefix="${prefix}"
+                parent_link="${prefix}tool_gripper_mount_link"/>
+        </xacro:if>
+        <xacro:if value="${tool != 'none' and tool != 'rts_5mm'}">
+            <xacro:tool_shaft_si
+                prefix="${prefix}"
+                diameter="8mm"
+                parent_link="${parent_link}"
+                xyz="${xyz}"
+                rpy="${rpy}"/>
+            <xacro:tool_end_8mm
+                prefix="${prefix}"
+                tool="${tool}"
+                parent_link="${prefix}tool_wrist_mount_link"/>
+        </xacro:if>
     </xacro:macro>
 
-    <!-- Macro for tool housing + shaft (merged into tool_base_link) -->
-    <xacro:macro name="tool_shaft_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <!-- Named convenience macros (kept for backwards compatibility) -->
+    <xacro:macro name="tool_sca_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="sca_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_lnd_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="lnd_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_rts_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="rts_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_cadiere_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="cadiere_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_prograsp_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="prograsp_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_rts_5mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="rts_5mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_mbf_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="mbf_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_mcs_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="mcs_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_pch_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="pch_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_pcs_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="pcs_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_mnd_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="mnd_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_msnd_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="msnd_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+    <xacro:macro name="tool_mlca_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:tool_si prefix="${prefix}" tool="mlca_8mm" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:macro>
+
+    <!-- Si tool housing + shaft (8mm or 5mm, merged into tool_base_link) -->
+    <xacro:macro name="tool_shaft_si" params="prefix diameter:='8mm' parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <link name="${prefix}tool_base_link">
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/shaft_8mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/tool/shaft_${diameter}.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/shaft_8mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/tool/shaft_${diameter}.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -46,135 +104,12 @@
         </joint>
     </xacro:macro>
 
-    <!-- Macro for tool wrist (8mm, roll + pitch_shaft merged in tool_wrist_roll_link) -->
+    <!-- Backwards-compatible wrist & gripper macro aliases -->
     <xacro:macro name="tool_wrist_8mm_si" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
-        <!-- 8mm wrist links -->
-        <link name="${prefix}tool_wrist_roll_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/roll.dae"/>
-                </geometry>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/roll.dae"/>
-                </geometry>
-            </collision>
-        </link>
-        <link name="${prefix}tool_wrist_pitch_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/pitch.dae"/>
-                </geometry>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/pitch.dae"/>
-                </geometry>
-            </collision>
-        </link>
-        <link name="${prefix}tool_wrist_yaw_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/yaw.dae"/>
-                </geometry>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/wrist_8mm/yaw.dae"/>
-                </geometry>
-            </collision>
-        </link>
-        <!-- 8mm wrist joints -->
-        <joint name="${prefix}tool_roll_joint" type="revolute">
-            <parent link="${parent_link}"/>
-            <child link="${prefix}tool_wrist_roll_link"/>
-            <origin xyz="${xyz}" rpy="${rpy}"/>
-            <axis xyz="0 0 1"/>
-            <limit lower="${-pi}" upper="${pi}" effort="5" velocity="1"/>
-        </joint>
-        <joint name="${prefix}tool_pitch_joint" type="revolute">
-            <parent link="${prefix}tool_wrist_roll_link"/>
-            <child link="${prefix}tool_wrist_pitch_link"/>
-            <origin xyz="0 0 0.009" rpy="0 ${-pi/2} 0"/>
-            <axis xyz="0 0 1"/>
-            <limit lower="${-pi/2}" upper="${pi/2}" effort="5" velocity="1"/>
-        </joint>
-        <joint name="${prefix}tool_yaw_joint" type="revolute">
-            <parent link="${prefix}tool_wrist_pitch_link"/>
-            <child link="${prefix}tool_wrist_yaw_link"/>
-            <origin xyz="0.0086973 0 0" rpy="${-pi/2} 0 0"/>
-            <axis xyz="0 0 1"/>
-            <limit lower="${-pi/2}" upper="${pi/2}" effort="5" velocity="1"/>
-        </joint>
-        <!-- virtual gripper mount link -->
-        <link name="${prefix}tool_gripper_mount_link"/>
-        <joint name="${prefix}tool_gripper_mount_joint" type="fixed">
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <parent link="${prefix}tool_wrist_yaw_link"/>
-            <child link="${prefix}tool_gripper_mount_link"/>
-        </joint>
+        <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" xyz="${xyz}" rpy="${rpy}"/>
     </xacro:macro>
-
-    <!-- Macro for Large Needle Driver (lnd) gripper (8mm) -->
     <xacro:macro name="tool_gripper_lnd_8mm_si" params="prefix parent_link">
-        <!-- lnd gripper links -->
-        <link name="${prefix}tool_gripper1_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="${pi} ${-pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/gripper_lnd_8mm.dae"/>
-                </geometry>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="${pi} ${-pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/gripper_lnd_8mm.dae"/>
-                </geometry>
-            </collision>
-        </link>
-        <link name="${prefix}tool_gripper2_link">
-            <visual>
-                <origin xyz="0 0 0" rpy="${pi} ${-pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/gripper_lnd_8mm.dae"/>
-                </geometry>
-            </visual>
-            <collision>
-                <origin xyz="0 0 0" rpy="${pi} ${-pi/2} 0"/>
-                <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/tool/gripper_lnd_8mm.dae"/>
-                </geometry>
-            </collision>
-        </link>
-        <joint name="${prefix}tool_jaw_joint" type="revolute">
-            <parent link="${parent_link}"/>
-            <child link="${prefix}tool_gripper1_link"/>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <axis xyz="0 0 1"/>
-            <limit lower="0" upper="1" effort="5" velocity="1"/>
-        </joint>
-        <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
-            <parent link="${parent_link}"/>
-            <child link="${prefix}tool_gripper2_link"/>
-            <origin xyz="0 0 0" rpy="${pi} 0 0"/>
-            <axis xyz="0 0 1"/>
-            <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
-            <limit lower="0" upper="1" effort="5" velocity="1"/>
-        </joint>
-        <!-- End-effector link -->
-        <link name="${prefix}tool_ee_link"/>
-        <joint name="${prefix}tool_ee_joint" type="fixed">
-            <parent link="${parent_link}"/>
-            <child link="${prefix}tool_ee_link"/>
-            <origin xyz="0.005 0 0" rpy="${pi/2} 0 ${pi/2}"/>
-        </joint>
+        <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${parent_link}" name="lnd_8mm" jaw_upper="0.6981"/>
     </xacro:macro>
 
 </robot>

@@ -11,11 +11,10 @@
             parent_link="${parent_link}"
             xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:if value="${tool == 'lnd_8mm'}">
-            <xacro:tool_lnd_8mm_si
-                prefix="${prefix}"
-                parent_link="${prefix}tool_mount_link"/>
-        </xacro:if>
+        <xacro:tool_si
+            prefix="${prefix}"
+            tool="${tool}"
+            parent_link="${prefix}tool_mount_link"/>
     </xacro:macro>
 
     <!-- Macro for a PSM without tool -->

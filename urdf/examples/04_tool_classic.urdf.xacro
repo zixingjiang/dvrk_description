@@ -2,10 +2,12 @@
 <robot name="tool-classic" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!--
-        Example 04: Tools Classic — available surgical tools for the Classic PSM.
+        Example 04: Tools Classic — surgical instruments with Classic housing/shaft.
 
         Arguments:
-            tool:=  all (default), sca_8mm, cadiere_8mm, or rts_5mm
+            tool:=  all (default: 4 representative tools side-by-side),
+                    sca_8mm, lnd_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
+                    mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, or mlca_8mm
     -->
 
     <xacro:include filename="$(find dvrk_description)/urdf/classic/tool.macro.xacro"/>
@@ -16,47 +18,16 @@
     <link name="world"/>
 
     <xacro:if value="${selected == 'all'}">
-        <!-- 8mm Small Clip Applier -->
-        <xacro:tool_sca_8mm_classic
-            prefix="sca_"
-            parent_link="world"
-            xyz="0 0 0"
-            rpy="0 0 0"/>
-
-        <!-- 8mm Cadiere Forceps -->
-        <xacro:tool_cadiere_8mm_classic
-            prefix="cadiere_"
-            parent_link="world"
-            xyz="-0.3 0 0"
-            rpy="0 0 0"/>
-
-        <!-- 5mm Round Tip Scissors -->
-        <xacro:tool_rts_5mm_classic
-            prefix="rts_"
-            parent_link="world"
-            xyz="0.3 0 0"
-            rpy="0 0 0"/>
+        <xacro:tool_classic prefix="sca_"      tool="sca_8mm"      parent_link="world" xyz="-0.45 0 0"/>
+        <xacro:tool_classic prefix="cadiere_"  tool="cadiere_8mm"  parent_link="world" xyz="-0.15 0 0"/>
+        <xacro:tool_classic prefix="mcs_"      tool="mcs_8mm"      parent_link="world" xyz="0.15 0 0"/>
+        <xacro:tool_classic prefix="rts_"      tool="rts_5mm"      parent_link="world" xyz="0.45 0 0"/>
     </xacro:if>
 
-    <xacro:if value="${selected == 'sca_8mm'}">
-        <xacro:tool_sca_8mm_classic
+    <xacro:if value="${selected != 'all'}">
+        <xacro:tool_classic
             prefix=""
-            parent_link="world"
-            xyz="0 0 0"
-            rpy="0 0 0"/>
-    </xacro:if>
-
-    <xacro:if value="${selected == 'cadiere_8mm'}">
-        <xacro:tool_cadiere_8mm_classic
-            prefix=""
-            parent_link="world"
-            xyz="0 0 0"
-            rpy="0 0 0"/>
-    </xacro:if>
-
-    <xacro:if value="${selected == 'rts_5mm'}">
-        <xacro:tool_rts_5mm_classic
-            prefix=""
+            tool="${selected}"
             parent_link="world"
             xyz="0 0 0"
             rpy="0 0 0"/>

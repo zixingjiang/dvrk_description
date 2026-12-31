@@ -5,7 +5,8 @@
         Example 08: Patient Cart Classic — SUJ + ECM + three PSMs (Classic generation).
 
         Arguments:
-            tool1..3:=  mounted tool per PSM: rts_5mm, cadiere_8mm, sca_8mm, or none
+            tool1..3:=  mounted tool per PSM (any of the 13 tools, e.g. rts_5mm, cadiere_8mm,
+                        sca_8mm, lnd_8mm, mcs_8mm, mbf_8mm, prograsp_8mm, pch_8mm, ..., or none)
     -->
 
     <xacro:include filename="$(find dvrk_description)/urdf/classic/suj.macro.xacro"/>

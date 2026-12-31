@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!--
+        Generation-agnostic surgical instrument wrists and distal tips.
+
+        All 8mm EndoWrist distal assemblies (roll clevis, 5 wrist families, and
+        12 tips) are shared between Classic (400xxx) and Si (420xxx) instruments;
+        only the proximal housing and shaft differ between generations.
+
+        Supported 8mm tools:
+            sca_8mm       Small Clip Applier             (400003 / 420003, wrist 0091)
+            lnd_8mm       Large Needle Driver            (400006 / 420006, wrist 0091)
+            rts_8mm       8mm Round Tip Scissors         (400007 / 420007, wrist 0091)
+            cadiere_8mm   Cadiere Forceps                (400049 / 420049, wrist 0091)
+            prograsp_8mm  ProGrasp Forceps               (400093 / 420093, wrist 0107)
+            mbf_8mm       Maryland Bipolar Forceps       (400172 / 420172, wrist 0107)
+            mcs_8mm       Monopolar Curved Scissors      (400179 / 420179, wrist 0091)
+            pch_8mm       Permanent Cautery Hook         (400183 / 420183, wrist 0093, fixed tip)
+            pcs_8mm       Permanent Cautery Spatula      (400184 / 420184, wrist 0093, fixed tip)
+            mnd_8mm       Mega Needle Driver             (400194 / 420194, wrist 0112)
+            msnd_8mm      Mega SutureCut Needle Driver   (400309 / 420309, wrist 0100)
+            mlca_8mm      Medium-Large Clip Applier      (400327 / 420327, wrist 0107)
+
+        Supported 5mm tools:
+            rts_5mm       5mm Round Tip Scissors         (400141 / 420141, 5mm snake wrist)
+    -->
+
+    <!-- Dispatcher attaching the matching 8mm wrist + distal tip onto parent_link -->
+    <xacro:macro name="tool_end_8mm" params="prefix tool parent_link">
+        <xacro:if value="${tool == 'sca_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0091" wrist_length="0.0091"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="sca_8mm" jaw_upper="0.45"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'lnd_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0091" wrist_length="0.0091"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="lnd_8mm" jaw_upper="0.6981"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'rts_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0091" wrist_length="0.0091"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="rts_8mm" jaw_upper="0.6981"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'cadiere_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0091" wrist_length="0.0091"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="cadiere_8mm" jaw_upper="0.7854"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'prograsp_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0107" wrist_length="0.0107"/>
+            <xacro:tool_gripper_prograsp_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'mbf_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0107" wrist_length="0.0107"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="mbf_8mm" jaw_upper="0.6981"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'mcs_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0091" wrist_length="0.0091"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="mcs_8mm" jaw_upper="0.6981"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'pch_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0093" wrist_length="0.0093" yaw_limit="1.4835"/>
+            <xacro:tool_tip_fixed_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="pch_8mm" ee_x="0.015"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'pcs_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0093" wrist_length="0.0093" yaw_limit="1.4835"/>
+            <xacro:tool_tip_fixed_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="pcs_8mm" ee_x="0.015"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'mnd_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0112" wrist_length="0.0112" pitch_limit="1.2217"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="mnd_8mm" jaw_upper="0.6981"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'msnd_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0100" wrist_length="0.0100"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="msnd_8mm" jaw_upper="0.7854"/>
+        </xacro:if>
+
+        <xacro:if value="${tool == 'mlca_8mm'}">
+            <xacro:tool_wrist_8mm prefix="${prefix}" parent_link="${parent_link}" wrist="wrist_0107" wrist_length="0.0107"/>
+            <xacro:tool_gripper_8mm prefix="${prefix}" parent_link="${prefix}tool_gripper_mount_link" name="mlca_8mm" jaw_upper="0.40"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Parameterized 8mm EndoWrist (roll + pitch + yaw, all baked into REP-103) -->
+    <xacro:macro name="tool_wrist_8mm" params="prefix parent_link wrist:='wrist_0091' wrist_length:='0.0091' pitch_limit:='1.39626' yaw_limit:='1.39626' xyz:='0 0 0' rpy:='0 0 0'">
+        <link name="${prefix}tool_wrist_roll_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_8mm/roll.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_8mm/roll.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_pitch_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${wrist}/pitch.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${wrist}/pitch.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_yaw_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${wrist}/yaw.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${wrist}/yaw.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <!-- 8mm wrist joints -->
+        <joint name="${prefix}tool_roll_joint" type="revolute">
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_wrist_roll_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi}" upper="${pi}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_pitch_joint" type="revolute">
+            <origin xyz="0 0 0.00882" rpy="0 ${-pi/2} 0"/>
+            <parent link="${prefix}tool_wrist_roll_link"/>
+            <child link="${prefix}tool_wrist_pitch_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-float(pitch_limit)}" upper="${float(pitch_limit)}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_yaw_joint" type="revolute">
+            <origin xyz="${wrist_length} 0 0" rpy="${-pi/2} 0 0"/>
+            <parent link="${prefix}tool_wrist_pitch_link"/>
+            <child link="${prefix}tool_wrist_yaw_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-float(yaw_limit)}" upper="${float(yaw_limit)}" effort="1000" velocity="10"/>
+        </joint>
+        <!-- virtual gripper mount link -->
+        <link name="${prefix}tool_gripper_mount_link"/>
+        <joint name="${prefix}tool_gripper_mount_joint" type="fixed">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${prefix}tool_wrist_yaw_link"/>
+            <child link="${prefix}tool_gripper_mount_link"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- Standard dual-jaw 8mm gripper (tool_jaw_joint opens gripper1 toward +Z, mimic opens gripper2 toward -Z) -->
+    <xacro:macro name="tool_gripper_8mm" params="prefix parent_link name ee_x:='0.005' jaw_lower:='0' jaw_upper:='0.7854'">
+        <link name="${prefix}tool_gripper1_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}_jaw1.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}_jaw1.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_gripper2_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}_jaw2.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}_jaw2.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <joint name="${prefix}tool_jaw_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${float(jaw_lower)}" upper="${float(jaw_upper)}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
+            <mimic joint="${prefix}tool_jaw_joint" multiplier="-1"/>
+            <limit lower="${-float(jaw_upper)}" upper="${-float(jaw_lower)}" effort="1000" velocity="10"/>
+        </joint>
+        <!-- End-effector link (REP-103: +Z forward, +X right, +Y down) -->
+        <link name="${prefix}tool_ee_link"/>
+        <joint name="${prefix}tool_ee_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_ee_link"/>
+            <origin xyz="${ee_x} 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- ProGrasp Forceps dual-action sliding-hinge gripper (cycle-free DAG mimic joints) -->
+    <xacro:macro name="tool_gripper_prograsp_8mm" params="prefix parent_link">
+        <!-- Virtual driver link for active tool_jaw_joint (per-jaw half-opening in [0, 0.5236] rad) -->
+        <link name="${prefix}tool_jaw_link"/>
+        <joint name="${prefix}tool_jaw_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_jaw_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="0" upper="0.5236" effort="1000" velocity="10"/>
+        </joint>
+        <!-- Sliding hinge carriage translating along +X as jaws open -->
+        <link name="${prefix}tool_jaw_slide_link"/>
+        <joint name="${prefix}tool_jaw_slide_joint" type="prismatic">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_jaw_slide_link"/>
+            <axis xyz="1 0 0"/>
+            <mimic joint="${prefix}tool_jaw_joint" multiplier="-0.00420169" offset="0.0077"/>
+            <limit lower="0.0055" upper="0.0077" effort="1000" velocity="1"/>
+        </joint>
+        <link name="${prefix}tool_gripper1_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/prograsp_8mm_jaw1.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/prograsp_8mm_jaw1.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_gripper2_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/prograsp_8mm_jaw2.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/prograsp_8mm_jaw2.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <joint name="${prefix}tool_jaw1_mimic_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${prefix}tool_jaw_slide_link"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
+            <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
+            <limit lower="0" upper="0.5236" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_jaw2_mimic_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${prefix}tool_jaw_slide_link"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
+            <mimic joint="${prefix}tool_jaw_joint" multiplier="-1"/>
+            <limit lower="-0.5236" upper="0" effort="1000" velocity="10"/>
+        </joint>
+        <!-- End-effector link (REP-103: +Z forward, +X right, +Y down) -->
+        <link name="${prefix}tool_ee_link"/>
+        <joint name="${prefix}tool_ee_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_ee_link"/>
+            <origin xyz="0.012 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- Fixed 8mm tip (no jaw DOF: Permanent Cautery Hook & Spatula) -->
+    <xacro:macro name="tool_tip_fixed_8mm" params="prefix parent_link name ee_x:='0.015'">
+        <link name="${prefix}tool_tip_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/${name}.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <joint name="${prefix}tool_tip_joint" type="fixed">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_tip_link"/>
+        </joint>
+        <!-- End-effector link (REP-103: +Z forward, +X right, +Y down) -->
+        <link name="${prefix}tool_ee_link"/>
+        <joint name="${prefix}tool_ee_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_ee_link"/>
+            <origin xyz="${ee_x} 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- Shared 5mm articulated snake wrist -->
+    <xacro:macro name="tool_wrist_5mm" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <link name="${prefix}tool_wrist_roll_link">
+            <visual>
+                <origin xyz="0 0 0.0027" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.0027" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_pitch1_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_yaw1_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_yaw2_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_wrist_pitch2_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <!-- 5mm wrist joints -->
+        <joint name="${prefix}tool_roll_joint" type="revolute">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_wrist_roll_link"/>
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi}" upper="${pi}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_pitch1_joint" type="revolute">
+            <parent link="${prefix}tool_wrist_roll_link"/>
+            <child link="${prefix}tool_wrist_pitch1_link"/>
+            <origin xyz="0 0 0.0027" rpy="0 ${-pi/2} 0"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi/4}" upper="${pi/4}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_yaw1_joint" type="revolute">
+            <parent link="${prefix}tool_wrist_pitch1_link"/>
+            <child link="${prefix}tool_wrist_yaw1_link"/>
+            <origin xyz="0.0034 0 0" rpy="${-pi/2} 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi/4}" upper="${pi/4}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_yaw2_joint" type="revolute">
+            <parent link="${prefix}tool_wrist_yaw1_link"/>
+            <child link="${prefix}tool_wrist_yaw2_link"/>
+            <origin xyz="0.0034 0 0" rpy="0 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi/4}" upper="${pi/4}" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_pitch2_joint" type="revolute">
+            <parent link="${prefix}tool_wrist_yaw2_link"/>
+            <child link="${prefix}tool_wrist_pitch2_link"/>
+            <origin xyz="0.0034 0 0" rpy="${pi/2} ${-pi/2} 0"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="${-pi/4}" upper="${pi/4}" effort="1000" velocity="10"/>
+        </joint>
+        <!-- virtual gripper mount link -->
+        <link name="${prefix}tool_gripper_mount_link"/>
+        <joint name="${prefix}tool_gripper_mount_joint" type="fixed">
+            <origin xyz="0 -0.0077 0" rpy="0 ${-pi/4} 0"/>
+            <parent link="${prefix}tool_wrist_pitch2_link"/>
+            <child link="${prefix}tool_gripper_mount_link"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- Shared 5mm Round Tip Scissors gripper -->
+    <xacro:macro name="tool_gripper_rts_5mm" params="prefix parent_link">
+        <link name="${prefix}tool_gripper1_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <link name="${prefix}tool_gripper2_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <joint name="${prefix}tool_jaw_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper1_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="0" upper="1" effort="1000" velocity="10"/>
+        </joint>
+        <joint name="${prefix}tool_jaw_mimic_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 ${pi} 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_gripper2_link"/>
+            <axis xyz="0 0 1"/>
+            <mimic joint="${prefix}tool_jaw_joint" multiplier="1"/>
+            <limit lower="0" upper="1" effort="1000" velocity="10"/>
+        </joint>
+        <!-- End-effector link -->
+        <link name="${prefix}tool_ee_link"/>
+        <joint name="${prefix}tool_ee_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_ee_link"/>
+            <origin xyz="0.005 0 0" rpy="${pi/2} ${pi} 0"/>
+        </joint>
+    </xacro:macro>
+
+</robot>

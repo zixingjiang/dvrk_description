@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 4.5.14 LTS commit date:2026-09-14, commit time:14:54, hash:62c1db4208e8</authoring_tool>
+    </contributor>
+    <created>2026-12-31T17:22:21</created>
+    <modified>2026-12-31T17:22:21</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="DVRK_Silver-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.24 0.254 0.276 1</color>
+            </diffuse>
+            <reflectivity>
+              <float sid="specular">0.52</float>
+            </reflectivity>
+            <index_of_refraction>
+              <float sid="ior">1.5</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="DVRK_Silver-material" name="DVRK Silver">
+      <instance_effect url="#DVRK_Silver-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="yaw-mesh" name="yaw">
+      <mesh>
+        <source id="yaw-mesh-positions">
+          <float_array id="yaw-mesh-positions-array" count="96">9.98701e-4 4.34701e-4 0.00203526 8.861e-4 6.03201e-4 0.00203526 7.177e-4 7.15701e-4 0.00203526 5.189e-4 7.55201e-4 0.00203526 3.20201e-4 7.15701e-4 0.00203526 1.51801e-4 6.03201e-4 0.00203526 3.92003e-5 4.34701e-4 0.00203526 -2.99886e-7 2.36001e-4 0.00203526 3.92003e-5 3.73009e-5 0.00203526 1.51801e-4 -1.31199e-4 0.00203526 3.20201e-4 -2.43699e-4 0.00203526 5.189e-4 -2.83199e-4 0.00203526 7.177e-4 -2.43699e-4 0.00203526 8.861e-4 -1.31199e-4 0.00203526 9.98701e-4 3.7301e-5 0.00203526 0.001038193 2.36001e-4 0.00203526 1.51801e-4 -1.31199e-4 -0.002083659 3.20201e-4 -2.43699e-4 -0.002083659 -2.99886e-7 2.36001e-4 -0.002083659 3.92003e-5 3.73009e-5 -0.002083659 1.51801e-4 6.03201e-4 -0.002083659 3.92003e-5 4.34701e-4 -0.002083659 5.189e-4 7.55201e-4 -0.002083659 3.20201e-4 7.15701e-4 -0.002083659 9.98701e-4 3.7301e-5 -0.002083659 0.001038193 2.36001e-4 -0.002083659 8.861e-4 6.03201e-4 -0.002083659 7.177e-4 7.15701e-4 -0.002083659 7.177e-4 -2.43699e-4 -0.002083659 8.861e-4 -1.31199e-4 -0.002083659 9.98701e-4 4.34701e-4 -0.002083659 5.189e-4 -2.83199e-4 -0.002083659</float_array>
+          <technique_common>
+            <accessor source="#yaw-mesh-positions-array" count="32" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="yaw-mesh-normals">
+          <float_array id="yaw-mesh-normals-array" count="96">-0.3825915 -0.9239177 0 -0.7070567 -0.7071569 0 -0.707059 -0.7071546 0 -0.9238923 -0.3826527 0 -1 -1.63455e-6 0 -1 1.63456e-6 0 -0.923891 0.3826557 0 -0.707059 0.7071546 0 -0.7070567 0.7071569 0 -0.3825885 0.923919 0 -5.01484e-5 1 0 -4.67923e-5 1 0 1 -1.61521e-6 0 0.9238924 -0.3826524 0 0.923891 -0.3826559 0 0.3825466 0.9239362 0 0.7070567 0.707157 0 0.7070592 0.7071544 0 0.7070567 -0.7071569 0 0.3825469 -0.9239362 0 0.3825438 -0.9239374 0 0.9238924 0.3826524 0 1 1.61521e-6 0 -4.9926e-5 -1 0 -0.3825885 -0.923919 0 -0.923891 -0.3826557 0 -0.9238924 0.3826526 0 -0.3825915 0.9239177 0 0.3825436 0.9239374 0 0.7070592 -0.7071544 0 0.923891 0.3826558 0 -4.65602e-5 -1 0</float_array>
+          <technique_common>
+            <accessor source="#yaw-mesh-normals-array" count="32" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="yaw-mesh-map-0">
+          <float_array id="yaw-mesh-map-0-array" count="192">0.684335 0.571214 0.838144 0.578779 0.684335 0.578779 0.684335 0.586345 0.838144 0.59391 0.684335 0.59391 0.684335 0.48043 0.838144 0.487996 0.684335 0.487996 0.684335 0.495561 0.838144 0.503126 0.684335 0.503126 0.684335 0.533387 0.838144 0.540953 0.684335 0.540953 0.684335 0.510692 0.838144 0.518257 0.684335 0.518257 0.684335 0.548518 0.838144 0.556083 0.684335 0.556083 0.684335 0.525822 0.838144 0.533388 0.684335 0.533387 0.684335 0.563649 0.838144 0.571214 0.684335 0.571214 0.684335 0.578779 0.838144 0.586345 0.684335 0.586345 0.684335 0.472865 0.838144 0.48043 0.684335 0.48043 0.684335 0.487996 0.838144 0.495561 0.684335 0.495561 0.684335 0.503126 0.838144 0.510692 0.684335 0.510692 0.684335 0.540953 0.838144 0.548518 0.684335 0.548518 0.684335 0.518257 0.838144 0.525822 0.684335 0.525822 0.684335 0.556083 0.838144 0.563649 0.684335 0.563649 0.684335 0.571214 0.838144 0.571214 0.838144 0.578779 0.684335 0.586345 0.838144 0.586345 0.838144 0.59391 0.684335 0.48043 0.838144 0.48043 0.838144 0.487996 0.684335 0.495561 0.838144 0.495561 0.838144 0.503126 0.684335 0.533387 0.838144 0.533388 0.838144 0.540953 0.684335 0.510692 0.838144 0.510692 0.838144 0.518257 0.684335 0.548518 0.838144 0.548518 0.838144 0.556083 0.684335 0.525822 0.838144 0.525822 0.838144 0.533388 0.684335 0.563649 0.838144 0.563649 0.838144 0.571214 0.684335 0.578779 0.838144 0.578779 0.838144 0.586345 0.684335 0.472865 0.838144 0.472865 0.838144 0.48043 0.684335 0.487996 0.838144 0.487996 0.838144 0.495561 0.684335 0.503126 0.838144 0.503126 0.838144 0.510692 0.684335 0.540953 0.838144 0.540953 0.838144 0.548518 0.684335 0.518257 0.838144 0.518257 0.838144 0.525822 0.684335 0.556083 0.838144 0.556083 0.838144 0.563649</float_array>
+          <technique_common>
+            <accessor source="#yaw-mesh-map-0-array" count="96" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="yaw-mesh-vertices">
+          <input semantic="POSITION" source="#yaw-mesh-positions"/>
+        </vertices>
+        <triangles material="DVRK_Silver-material" count="32">
+          <input semantic="VERTEX" source="#yaw-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#yaw-mesh-normals" offset="1"/>
+          <input semantic="TEXCOORD" source="#yaw-mesh-map-0" offset="2" set="0"/>
+          <p>17 0 0 9 1 1 16 2 2 19 3 3 7 4 4 18 5 5 21 6 6 5 7 7 20 8 8 23 9 9 3 10 10 22 11 11 25 12 12 14 13 13 24 14 14 27 15 15 1 16 16 26 17 17 29 18 18 12 19 19 28 20 20 30 21 21 15 22 22 25 12 23 31 23 24 10 24 25 17 0 26 16 2 27 8 25 28 19 3 29 18 5 30 6 26 31 21 6 32 20 8 33 4 27 34 23 9 35 22 11 36 2 28 37 27 15 38 24 14 39 13 29 40 29 18 41 26 17 42 0 30 43 30 21 44 28 20 45 11 31 46 31 23 47 17 0 48 10 24 49 9 1 50 19 3 51 8 25 52 7 4 53 21 6 54 6 26 55 5 7 56 23 9 57 4 27 58 3 10 59 25 12 60 15 22 61 14 13 62 27 15 63 2 28 64 1 16 65 29 18 66 13 29 67 12 19 68 30 21 69 0 30 70 15 22 71 31 23 72 11 31 73 10 24 74 16 2 75 9 1 76 8 25 77 18 5 78 7 4 79 6 26 80 20 8 81 5 7 82 4 27 83 22 11 84 3 10 85 2 28 86 24 14 87 14 13 88 13 29 89 26 17 90 1 16 91 0 30 92 28 20 93 12 19 94 11 31 95</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="yaw" name="yaw" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#yaw-mesh" name="yaw">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="DVRK_Silver-material" target="#DVRK_Silver-material">
+                <bind_vertex_input semantic="UVMap" input_semantic="TEXCOORD" input_set="0"/>
+              </instance_material>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>
