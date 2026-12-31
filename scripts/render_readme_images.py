@@ -71,49 +71,6 @@ SUJ_SI_XACRO = """<?xml version="1.0"?>
 </robot>
 """
 
-# Nice fanned pose for standalone SUJ displays (so arms spread cleanly without overlap)
-SUJ_CLASSIC_POSE = {
-    "SUJ_ecm_lift_joint": 0.46,
-    "SUJ_ecm_yaw1_joint": -0.95,
-    "SUJ_ecm_yaw2_joint": 1.95,
-    "SUJ_ecm_yaw3_joint": -1.00,
-    "SUJ_psm1_lift_joint": 0.08,
-    "SUJ_psm1_yaw1_joint": -0.35,
-    "SUJ_psm1_yaw2_joint": -0.65,
-    "SUJ_psm1_yaw3_joint": -0.85,
-    "SUJ_psm1_roll_joint": 0.25,
-    "SUJ_psm2_lift_joint": 0.02,
-    "SUJ_psm2_yaw1_joint": 0.35,
-    "SUJ_psm2_yaw2_joint": 0.65,
-    "SUJ_psm2_yaw3_joint": 0.85,
-    "SUJ_psm2_roll_joint": -0.25,
-    "SUJ_psm3_lift_joint": -0.12,
-    "SUJ_psm3_yaw1_joint": 0.95,
-    "SUJ_psm3_yaw2_joint": -0.60,
-    "SUJ_psm3_yaw3_joint": -0.55,
-    "SUJ_psm3_roll_joint": 0.25,
-}
-
-SUJ_SI_POSE = {
-    "SUJ_ecm_lift_joint": 0.36,
-    "SUJ_ecm_yaw1_joint": 0.68,
-    "SUJ_ecm_yaw2_joint": -1.36,
-    "SUJ_ecm_yaw3_joint": 0.68,
-    "SUJ_psm1_lift_joint": 0.20,
-    "SUJ_psm1_yaw1_joint": -0.52,
-    "SUJ_psm1_yaw2_joint": -0.72,
-    "SUJ_psm1_yaw3_joint": -0.85,
-    "SUJ_psm2_lift_joint": 0.20,
-    "SUJ_psm2_yaw1_joint": 0.52,
-    "SUJ_psm2_yaw2_joint": 0.72,
-    "SUJ_psm2_yaw3_joint": 0.85,
-    "SUJ_psm3_lift_joint": 0.10,
-    "SUJ_psm3_yaw0_joint": 1.45,
-    "SUJ_psm3_yaw1_joint": 0.65,
-    "SUJ_psm3_yaw2_joint": 0.48,
-    "SUJ_psm3_yaw3_joint": 0.85,
-}
-
 # Shared 1:1 true-to-scale macro camera for all 13 surgical instruments:
 # identical target (0, 0, 0.423) and distance (0.152 m) so every pixel has the
 # same physical scale (mm/px), every 8mm shaft enters at the exact same corner
@@ -206,7 +163,7 @@ TARGETS: dict[str, dict] = {
         "group": "arms",
         "xacro": "urdf/examples/01_ecm_classic.urdf.xacro",
         "subargs": {"show_RCM": "false"},
-        "joints": {"pitch_joint": -0.15, "insertion_joint": 0.08},
+        "joints": {},
         "out": "images/ecm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -224,7 +181,7 @@ TARGETS: dict[str, dict] = {
         "group": "arms",
         "xacro": "urdf/examples/02_psm_classic.urdf.xacro",
         "subargs": {"show_RCM": "false", "tool": "sca_8mm"},
-        "joints": {"pitch_joint": -0.12, "insertion_joint": 0.08, "tool_jaw_joint": 0.40},
+        "joints": {},
         "out": "images/psm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -241,7 +198,7 @@ TARGETS: dict[str, dict] = {
     "suj_classic": {
         "group": "arms",
         "inline_xacro": SUJ_CLASSIC_XACRO,
-        "joints": SUJ_CLASSIC_POSE,
+        "srdf": "urdf/examples/08_patient_cart_classic.srdf",
         "out": "images/suj_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -259,15 +216,7 @@ TARGETS: dict[str, dict] = {
         "group": "arms",
         "xacro": "urdf/examples/03_mtm_classic.urdf.xacro",
         "subargs": {"side": "left"},
-        "joints": {
-            "yaw_joint": 0.15,
-            "pitch_shoulder_joint": 0.18,
-            "pitch_elbow_joint": -0.18,
-            "wrist_yaw1_joint": 0.0,
-            "wrist_pitch_joint": 0.25,
-            "wrist_yaw2_joint": 0.22,
-            "wrist_roll_joint": 0.0,
-        },
+        "joints": {},
         "out": "images/mtm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -285,7 +234,7 @@ TARGETS: dict[str, dict] = {
         "group": "arms",
         "xacro": "urdf/examples/05_ecm_si.urdf.xacro",
         "subargs": {"show_RCM": "false"},
-        "joints": {"pitch_joint": -0.25, "insertion_joint": 0.10},
+        "joints": {},
         "out": "images/ecm_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -303,7 +252,7 @@ TARGETS: dict[str, dict] = {
         "group": "arms",
         "xacro": "urdf/examples/06_psm_si.urdf.xacro",
         "subargs": {"show_RCM": "false", "tool": "lnd_8mm"},
-        "joints": {"pitch_joint": -0.25, "insertion_joint": 0.10, "tool_jaw_joint": 0.40},
+        "joints": {},
         "out": "images/psm_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
@@ -320,7 +269,7 @@ TARGETS: dict[str, dict] = {
     "suj_si": {
         "group": "arms",
         "inline_xacro": SUJ_SI_XACRO,
-        "joints": SUJ_SI_POSE,
+        "srdf": "urdf/examples/09_patient_cart_si.srdf",
         "out": "images/suj_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
