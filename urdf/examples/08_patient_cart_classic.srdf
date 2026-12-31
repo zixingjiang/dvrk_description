@@ -3,10 +3,11 @@
     <!--
         Named joint configurations for 08_patient_cart_classic.urdf.xacro.
 
-        `surgical` uses the official JHU dVRK Classic SUJ pose from
-        jhu-dvrk/sawIntuitiveResearchKit (share/arm/suj-simulated.json),
-        converted to REP-103 joint conventions, with the ECM and all three
-        PSMs converging on a shared surgical workspace in front of the scope.
+        `surgical` adapts the official JHU dVRK Classic SUJ pose from
+        jhu-dvrk/sawIntuitiveResearchKit (share/arm/suj-simulated.json)
+        into a compact 4-arm clinical docking with PSM3 lifted onto the
+        shared abdominal arc and all three tool tips converging in front
+        of the endoscope.
     -->
 
     <group_state name="surgical" group="all">
@@ -30,11 +31,11 @@
         <joint name="SUJ_psm2_roll_joint" value="-0.7268"/>
         <joint name="SUJ_psm2_yaw4_joint" value="0.0000"/>
 
-        <joint name="SUJ_psm3_lift_joint" value="0.1595"/>
-        <joint name="SUJ_psm3_yaw1_joint" value="-1.7187"/>
-        <joint name="SUJ_psm3_yaw2_joint" value="1.8530"/>
-        <joint name="SUJ_psm3_yaw3_joint" value="0.3055"/>
-        <joint name="SUJ_psm3_roll_joint" value="-1.2209"/>
+        <joint name="SUJ_psm3_lift_joint" value="0.2658"/>
+        <joint name="SUJ_psm3_yaw1_joint" value="-1.5200"/>
+        <joint name="SUJ_psm3_yaw2_joint" value="1.2258"/>
+        <joint name="SUJ_psm3_yaw3_joint" value="0.9660"/>
+        <joint name="SUJ_psm3_roll_joint" value="-0.9170"/>
         <joint name="SUJ_psm3_yaw4_joint" value="0.0000"/>
 
         <!-- ECM -->
@@ -43,33 +44,31 @@
         <joint name="ECM_insertion_joint" value="0.100"/>
         <joint name="ECM_endoscope_roll_joint" value="0.000"/>
 
-        <!-- PSM1 (right working arm, 5mm RTS) -->
-        <joint name="PSM1_roll_joint" value="-0.060"/>
+        <!-- PSM1 (right working arm, 8mm Monopolar Curved Scissors) -->
+        <joint name="PSM1_roll_joint" value="-0.090"/>
         <joint name="PSM1_pitch_joint" value="-0.150"/>
-        <joint name="PSM1_insertion_joint" value="0.155"/>
+        <joint name="PSM1_insertion_joint" value="0.136"/>
         <joint name="PSM1_tool_roll_joint" value="0.350"/>
-        <joint name="PSM1_tool_pitch1_joint" value="0.060"/>
-        <joint name="PSM1_tool_yaw1_joint" value="-0.080"/>
-        <joint name="PSM1_tool_yaw2_joint" value="-0.080"/>
-        <joint name="PSM1_tool_pitch2_joint" value="0.060"/>
+        <joint name="PSM1_tool_pitch_joint" value="0.160"/>
+        <joint name="PSM1_tool_yaw_joint" value="-0.140"/>
         <joint name="PSM1_tool_jaw_joint" value="0.420"/>
 
-        <!-- PSM2 (left working arm, 8mm Cadiere) -->
-        <joint name="PSM2_roll_joint" value="0.060"/>
+        <!-- PSM2 (left working arm, 8mm Maryland Bipolar Forceps) -->
+        <joint name="PSM2_roll_joint" value="0.080"/>
         <joint name="PSM2_pitch_joint" value="-0.150"/>
-        <joint name="PSM2_insertion_joint" value="0.155"/>
+        <joint name="PSM2_insertion_joint" value="0.142"/>
         <joint name="PSM2_tool_roll_joint" value="-0.350"/>
         <joint name="PSM2_tool_pitch_joint" value="0.180"/>
         <joint name="PSM2_tool_yaw_joint" value="0.160"/>
-        <joint name="PSM2_tool_jaw_joint" value="0.450"/>
+        <joint name="PSM2_tool_jaw_joint" value="0.420"/>
 
-        <!-- PSM3 (4th arm lateral flank, 8mm SCA) -->
-        <joint name="PSM3_roll_joint" value="0.060"/>
-        <joint name="PSM3_pitch_joint" value="-0.180"/>
-        <joint name="PSM3_insertion_joint" value="0.165"/>
+        <!-- PSM3 (4th arm lateral flank, 8mm Cadiere Forceps) -->
+        <joint name="PSM3_roll_joint" value="-0.055"/>
+        <joint name="PSM3_pitch_joint" value="-0.320"/>
+        <joint name="PSM3_insertion_joint" value="0.160"/>
         <joint name="PSM3_tool_roll_joint" value="0.250"/>
         <joint name="PSM3_tool_pitch_joint" value="-0.180"/>
         <joint name="PSM3_tool_yaw_joint" value="0.120"/>
-        <joint name="PSM3_tool_jaw_joint" value="0.380"/>
+        <joint name="PSM3_tool_jaw_joint" value="0.400"/>
     </group_state>
 </robot>

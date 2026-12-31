@@ -14,8 +14,8 @@
     <xacro:include filename="$(find dvrk_description)/urdf/si/psm.macro.xacro"/>
 
     <xacro:arg name="tool1" default="lnd_8mm"/>
-    <xacro:arg name="tool2" default="lnd_8mm"/>
-    <xacro:arg name="tool3" default="lnd_8mm"/>
+    <xacro:arg name="tool2" default="msnd_8mm"/>
+    <xacro:arg name="tool3" default="prograsp_8mm"/>
 
     <link name="world"/>
 

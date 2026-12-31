@@ -13,9 +13,9 @@
     <xacro:include filename="$(find dvrk_description)/urdf/classic/ecm.macro.xacro"/>
     <xacro:include filename="$(find dvrk_description)/urdf/classic/psm.macro.xacro"/>
 
-    <xacro:arg name="tool1" default="rts_5mm"/>
-    <xacro:arg name="tool2" default="cadiere_8mm"/>
-    <xacro:arg name="tool3" default="sca_8mm"/>
+    <xacro:arg name="tool1" default="mcs_8mm"/>
+    <xacro:arg name="tool2" default="mbf_8mm"/>
+    <xacro:arg name="tool3" default="cadiere_8mm"/>
 
     <link name="world"/>
 
