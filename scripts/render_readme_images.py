@@ -71,6 +71,50 @@ SUJ_SI_XACRO = """<?xml version="1.0"?>
 </robot>
 """
 
+# Shared true-to-scale camera constants (uniform 62mm studio lens across all robots):
+# - Carts (classic, si, suj_classic, suj_si): dist=4.38 m (~2.54 m horizontal span)
+#   with aligned floor baseline so Classic vs Si heights compare 1:1.
+# - Single arms + console (ecm_*, psm_*, mtm_classic, console): dist=1.74 m
+#   (~1.01 m horizontal span) so relative arm sizes compare 1:1.
+CART_HERO_CAMERA = {
+    "azimuth_deg": 28.0,
+    "elevation_deg": 18.0,
+    "lens": 62.0,
+    "fixed_distance": 4.38,
+    "align_bottom_ndc": -0.87,
+    "floor_pad": 0.0,
+    "key_size": 3.0,
+}
+
+CART_SUJ_CAMERA = {
+    "azimuth_deg": 52.0,
+    "elevation_deg": 20.0,
+    "lens": 62.0,
+    "fixed_distance": 4.38,
+    "align_bottom_ndc": -0.85,
+    "floor_pad": 0.0,
+    "key_size": 2.6,
+}
+
+SINGLE_ARM_CAMERA = {
+    "azimuth_deg": 52.0,
+    "elevation_deg": 20.0,
+    "lens": 62.0,
+    "fixed_distance": 1.74,
+    "floor_pad": 0.06,
+    "key_size": 1.6,
+}
+
+CONSOLE_HERO_CAMERA = {
+    "azimuth_deg": 28.0,
+    "elevation_deg": 18.0,
+    "lens": 62.0,
+    "fixed_distance": 1.74,
+    "target_offset": (0.0, 0.0, -0.01),
+    "floor_pad": 0.12,
+    "key_size": 1.8,
+}
+
 # Shared 1:1 true-to-scale macro camera for all 13 surgical instruments:
 # identical target (0, 0, 0.423) and distance (0.152 m) so every pixel has the
 # same physical scale (mm/px), every 8mm shaft enters at the exact same corner
@@ -110,15 +154,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/classic.png",
         "render_res": (1000, 900),
         "output_res": (800, 720),
-        "camera": {
-            "azimuth_deg": 28.0,
-            "elevation_deg": 18.0,
-            "lens": 58.0,
-            "fill": 0.88,
-            "target_offset": (0.0, 0.0, -0.02),
-            "floor_pad": 0.0,
-            "key_size": 3.0,
-        },
+        "camera": CART_HERO_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 3.5, "strength": 0.42, "max_alpha": 0.38, "fade_px": 45},
     },
     "si": {
@@ -128,15 +164,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/si.png",
         "render_res": (1000, 900),
         "output_res": (800, 720),
-        "camera": {
-            "azimuth_deg": 28.0,
-            "elevation_deg": 18.0,
-            "lens": 58.0,
-            "fill": 0.88,
-            "target_offset": (0.0, 0.0, -0.02),
-            "floor_pad": 0.0,
-            "key_size": 3.0,
-        },
+        "camera": CART_HERO_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 3.5, "strength": 0.42, "max_alpha": 0.38, "fade_px": 45},
     },
     "console": {
@@ -146,15 +174,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/console.png",
         "render_res": (1000, 900),
         "output_res": (800, 720),
-        "camera": {
-            "azimuth_deg": 28.0,
-            "elevation_deg": 18.0,
-            "lens": 58.0,
-            "fill": 0.86,
-            "target_offset": (0.0, 0.0, -0.01),
-            "floor_pad": 0.12,
-            "key_size": 1.8,
-        },
+        "camera": CONSOLE_HERO_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 5.0, "strength": 0.36, "max_alpha": 0.34, "fade_px": 50},
     },
 
@@ -167,14 +187,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/ecm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.06,
-            "key_size": 1.6,
-        },
+        "camera": SINGLE_ARM_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.38, "max_alpha": 0.36, "fade_px": 50},
     },
     "psm_classic": {
@@ -185,14 +198,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/psm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.06,
-            "key_size": 1.6,
-        },
+        "camera": SINGLE_ARM_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.38, "max_alpha": 0.36, "fade_px": 50},
     },
     "suj_classic": {
@@ -202,14 +208,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/suj_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.0,
-            "key_size": 2.6,
-        },
+        "camera": CART_SUJ_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 3.5, "strength": 0.40, "max_alpha": 0.36, "fade_px": 50},
     },
     "mtm_classic": {
@@ -220,14 +219,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/mtm_classic.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.08,
-            "key_size": 1.4,
-        },
+        "camera": {**SINGLE_ARM_CAMERA, "floor_pad": 0.08, "key_size": 1.4},
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.36, "max_alpha": 0.34, "fade_px": 50},
     },
     "ecm_si": {
@@ -238,14 +230,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/ecm_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.06,
-            "key_size": 1.6,
-        },
+        "camera": SINGLE_ARM_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.38, "max_alpha": 0.36, "fade_px": 50},
     },
     "psm_si": {
@@ -256,14 +241,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/psm_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.06,
-            "key_size": 1.6,
-        },
+        "camera": SINGLE_ARM_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 4.0, "strength": 0.38, "max_alpha": 0.36, "fade_px": 50},
     },
     "suj_si": {
@@ -273,14 +251,7 @@ TARGETS: dict[str, dict] = {
         "out": "images/suj_si.png",
         "render_res": (800, 800),
         "output_res": (640, 640),
-        "camera": {
-            "azimuth_deg": 52.0,
-            "elevation_deg": 20.0,
-            "lens": 62.0,
-            "fill": 0.84,
-            "floor_pad": 0.0,
-            "key_size": 2.6,
-        },
+        "camera": CART_SUJ_CAMERA,
         "shadow": {"bias": 0.055, "blur_r": 3.5, "strength": 0.40, "max_alpha": 0.36, "fade_px": 50},
     },
 
@@ -643,28 +614,35 @@ def _blender_worker(argv: list[str]) -> None:
             cz = 0.5 * (min(zs) + max(zs))
             tgt = right * cx + up * cy + back * cz
 
-            # Iterative tight perspective distance fit so every focus point lies within `fill` of frame
+            # Iterative tight perspective distance fit (or fixed physical scale) + NDC centering
+            fixed_dist = cam_cfg.get("fixed_distance")
+            align_bottom = cam_cfg.get("align_bottom_ndc")
             fill = cam_cfg.get("fill", 0.84)
-            dist = max(max(xs) - min(xs), max(ys) - min(ys), 0.05) * 1.5
+            dist = float(fixed_dist) if fixed_dist is not None else max(max(xs) - min(xs), max(ys) - min(ys), 0.05) * 1.5
             for _ in range(10):
+                if fixed_dist is None:
+                    eye_try = tgt + back * dist
+                    max_nx, max_ny = 0.0, 0.0
+                    for p in focus_pts:
+                        rel = p - eye_try
+                        depth = max(-rel.dot(back), 1e-4)
+                        nx = abs(rel.dot(right)) / (depth * tan_x)
+                        ny = abs(rel.dot(up)) / (depth * tan_y)
+                        if nx > max_nx:
+                            max_nx = nx
+                        if ny > max_ny:
+                            max_ny = ny
+                    scale_factor = max(max_nx, max_ny) / fill
+                    dist *= max(0.5, min(2.0, scale_factor))
+                # Re-center target in NDC space (or pin lowest point to a shared floor line)
                 eye_try = tgt + back * dist
-                max_nx, max_ny = 0.0, 0.0
-                for p in focus_pts:
-                    rel = p - eye_try
-                    depth = max(-rel.dot(back), 1e-4)
-                    nx = abs(rel.dot(right)) / (depth * tan_x)
-                    ny = abs(rel.dot(up)) / (depth * tan_y)
-                    if nx > max_nx:
-                        max_nx = nx
-                    if ny > max_ny:
-                        max_ny = ny
-                scale_factor = max(max_nx, max_ny) / fill
-                dist *= max(0.5, min(2.0, scale_factor))
-                # Re-center target in NDC space so margins are symmetric on all four sides
-                ndc_xs = [(p - (tgt + back * dist)).dot(right) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_x) for p in focus_pts]
-                ndc_ys = [(p - (tgt + back * dist)).dot(up) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_y) for p in focus_pts]
+                ndc_xs = [(p - eye_try).dot(right) / (max(-(p - eye_try).dot(back), 1e-4) * tan_x) for p in focus_pts]
+                ndc_ys = [(p - eye_try).dot(up) / (max(-(p - eye_try).dot(back), 1e-4) * tan_y) for p in focus_pts]
                 shift_x = 0.5 * (min(ndc_xs) + max(ndc_xs))
-                shift_y = 0.5 * (min(ndc_ys) + max(ndc_ys))
+                if align_bottom is not None:
+                    shift_y = min(ndc_ys) - float(align_bottom)
+                else:
+                    shift_y = 0.5 * (min(ndc_ys) + max(ndc_ys))
                 tgt = tgt + right * (shift_x * dist * tan_x * 0.5) + up * (shift_y * dist * tan_y * 0.5)
 
         if off := cam_cfg.get("target_offset"):
