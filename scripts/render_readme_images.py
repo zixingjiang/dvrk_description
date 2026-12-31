@@ -114,6 +114,36 @@ SUJ_SI_POSE = {
     "SUJ_psm3_yaw3_joint": 0.85,
 }
 
+# Shared 1:1 true-to-scale macro camera for all 13 surgical instruments:
+# identical target (0, 0, 0.423) and distance (0.152 m) so every pixel has the
+# same physical scale (mm/px), every 8mm shaft enters at the exact same corner
+# width, and the 5mm shaft and relative jaw sizes compare directly at a glance.
+MACRO_TOOL_CAMERA = {
+    "azimuth_deg": 24.0,
+    "elevation_deg": 14.0,
+    "roll_deg": -44.0,
+    "lens": 85.0,
+    "fixed_target": (0.0, 0.0, 0.423),
+    "fixed_distance": 0.152,
+    "key_size": 0.45,
+}
+
+
+def _macro_tool(name: str, joints: dict[str, float]) -> dict:
+    return {
+        "group": "tools",
+        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
+        "subargs": {"tool": name},
+        "joints": joints,
+        "out": f"images/tool_{name}.png",
+        "render_res": (800, 800),
+        "output_res": (640, 640),
+        "macro_tool": True,
+        "camera": MACRO_TOOL_CAMERA,
+        "shadow": None,
+    }
+
+
 TARGETS: dict[str, dict] = {
     # ---------------- Hero showcase (10:9, 800x720 — elevated 3/4 studio telephoto) ----------------
     "classic": {
@@ -305,112 +335,15 @@ TARGETS: dict[str, dict] = {
         "shadow": {"bias": 0.055, "blur_r": 3.5, "strength": 0.40, "max_alpha": 0.36, "fade_px": 50},
     },
 
-    # ---------------- Tools gallery (uniform 45 deg diagonal 85mm macro, 640x640) ----------------
-    "tool_sca_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "sca_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.36},
-        "out": "images/tool_sca_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.445),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_lnd_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "lnd_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44},
-        "out": "images/tool_lnd_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.445),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_rts_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "rts_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42},
-        "out": "images/tool_rts_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.445),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_cadiere_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "cadiere_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42},
-        "out": "images/tool_cadiere_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.368, 0.456),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_prograsp_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "prograsp_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.40},
-        "out": "images/tool_prograsp_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.368, 0.462),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_rts_5mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "rts_5mm"},
-        "joints": {
+    # ---------------- Tools gallery (true-to-scale 1:1 45 deg diagonal 85mm macro, 640x640) ----------------
+    "tool_sca_8mm": _macro_tool("sca_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.36}),
+    "tool_lnd_8mm": _macro_tool("lnd_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44}),
+    "tool_rts_8mm": _macro_tool("rts_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42}),
+    "tool_cadiere_8mm": _macro_tool("cadiere_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42}),
+    "tool_prograsp_8mm": _macro_tool("prograsp_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.40}),
+    "tool_rts_5mm": _macro_tool(
+        "rts_5mm",
+        {
             "tool_roll_joint": 0.40,
             "tool_pitch1_joint": 0.03,
             "tool_yaw1_joint": 0.03,
@@ -418,161 +351,14 @@ TARGETS: dict[str, dict] = {
             "tool_pitch2_joint": 0.03,
             "tool_jaw_joint": 0.46,
         },
-        "out": "images/tool_rts_5mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.365, 0.450),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_mbf_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "mbf_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.40},
-        "out": "images/tool_mbf_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.368, 0.456),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_mcs_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "mcs_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42},
-        "out": "images/tool_mcs_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.448),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_pch_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "pch_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.10, "tool_yaw_joint": 0.08},
-        "out": "images/tool_pch_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.450),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_pcs_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "pcs_8mm"},
-        "joints": {"tool_roll_joint": -0.55, "tool_pitch_joint": 0.10, "tool_yaw_joint": 0.08},
-        "out": "images/tool_pcs_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.450),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_mnd_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "mnd_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44},
-        "out": "images/tool_mnd_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.448),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_msnd_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "msnd_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44},
-        "out": "images/tool_msnd_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.372, 0.446),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
-    "tool_mlca_8mm": {
-        "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
-        "subargs": {"tool": "mlca_8mm"},
-        "joints": {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.34},
-        "out": "images/tool_mlca_8mm.png",
-        "render_res": (800, 800),
-        "output_res": (640, 640),
-        "macro_tool": True,
-        "camera": {
-            "azimuth_deg": 24.0,
-            "elevation_deg": 14.0,
-            "roll_deg": -44.0,
-            "lens": 85.0,
-            "fill": 0.80,
-            "focus_z_window": (0.368, 0.458),
-            "key_size": 0.45,
-        },
-        "shadow": None,
-    },
+    ),
+    "tool_mbf_8mm": _macro_tool("mbf_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.40}),
+    "tool_mcs_8mm": _macro_tool("mcs_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.42}),
+    "tool_pch_8mm": _macro_tool("pch_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.10, "tool_yaw_joint": 0.08}),
+    "tool_pcs_8mm": _macro_tool("pcs_8mm", {"tool_roll_joint": -0.55, "tool_pitch_joint": 0.10, "tool_yaw_joint": 0.08}),
+    "tool_mnd_8mm": _macro_tool("mnd_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44}),
+    "tool_msnd_8mm": _macro_tool("msnd_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.44}),
+    "tool_mlca_8mm": _macro_tool("mlca_8mm", {"tool_roll_joint": -0.65, "tool_pitch_joint": 0.08, "tool_yaw_joint": 0.0, "tool_jaw_joint": 0.34}),
 
     # ---------------- Coordinate frames diagram (1200x800) ----------------
     "frames": {
@@ -895,38 +681,42 @@ def _blender_worker(argv: list[str]) -> None:
         up = Vector(cam_rot.col[1][:3]).normalized()
         back = Vector(cam_rot.col[2][:3]).normalized()  # points toward camera
 
-        xs = [p.dot(right) for p in focus_pts]
-        ys = [p.dot(up) for p in focus_pts]
-        zs = [p.dot(back) for p in focus_pts]
+        if "fixed_target" in cam_cfg and "fixed_distance" in cam_cfg:
+            tgt = Vector(cam_cfg["fixed_target"])
+            dist = float(cam_cfg["fixed_distance"])
+        else:
+            xs = [p.dot(right) for p in focus_pts]
+            ys = [p.dot(up) for p in focus_pts]
+            zs = [p.dot(back) for p in focus_pts]
 
-        cx = 0.5 * (min(xs) + max(xs))
-        cy = 0.5 * (min(ys) + max(ys))
-        cz = 0.5 * (min(zs) + max(zs))
-        tgt = right * cx + up * cy + back * cz
+            cx = 0.5 * (min(xs) + max(xs))
+            cy = 0.5 * (min(ys) + max(ys))
+            cz = 0.5 * (min(zs) + max(zs))
+            tgt = right * cx + up * cy + back * cz
 
-        # Iterative tight perspective distance fit so every focus point lies within `fill` of frame
-        fill = cam_cfg.get("fill", 0.84)
-        dist = max(max(xs) - min(xs), max(ys) - min(ys), 0.05) * 1.5
-        for _ in range(10):
-            eye_try = tgt + back * dist
-            max_nx, max_ny = 0.0, 0.0
-            for p in focus_pts:
-                rel = p - eye_try
-                depth = max(-rel.dot(back), 1e-4)
-                nx = abs(rel.dot(right)) / (depth * tan_x)
-                ny = abs(rel.dot(up)) / (depth * tan_y)
-                if nx > max_nx:
-                    max_nx = nx
-                if ny > max_ny:
-                    max_ny = ny
-            scale_factor = max(max_nx, max_ny) / fill
-            dist *= max(0.5, min(2.0, scale_factor))
-            # Re-center target in NDC space so margins are symmetric on all four sides
-            ndc_xs = [(p - (tgt + back * dist)).dot(right) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_x) for p in focus_pts]
-            ndc_ys = [(p - (tgt + back * dist)).dot(up) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_y) for p in focus_pts]
-            shift_x = 0.5 * (min(ndc_xs) + max(ndc_xs))
-            shift_y = 0.5 * (min(ndc_ys) + max(ndc_ys))
-            tgt = tgt + right * (shift_x * dist * tan_x * 0.5) + up * (shift_y * dist * tan_y * 0.5)
+            # Iterative tight perspective distance fit so every focus point lies within `fill` of frame
+            fill = cam_cfg.get("fill", 0.84)
+            dist = max(max(xs) - min(xs), max(ys) - min(ys), 0.05) * 1.5
+            for _ in range(10):
+                eye_try = tgt + back * dist
+                max_nx, max_ny = 0.0, 0.0
+                for p in focus_pts:
+                    rel = p - eye_try
+                    depth = max(-rel.dot(back), 1e-4)
+                    nx = abs(rel.dot(right)) / (depth * tan_x)
+                    ny = abs(rel.dot(up)) / (depth * tan_y)
+                    if nx > max_nx:
+                        max_nx = nx
+                    if ny > max_ny:
+                        max_ny = ny
+                scale_factor = max(max_nx, max_ny) / fill
+                dist *= max(0.5, min(2.0, scale_factor))
+                # Re-center target in NDC space so margins are symmetric on all four sides
+                ndc_xs = [(p - (tgt + back * dist)).dot(right) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_x) for p in focus_pts]
+                ndc_ys = [(p - (tgt + back * dist)).dot(up) / (max(-(p - (tgt + back * dist)).dot(back), 1e-4) * tan_y) for p in focus_pts]
+                shift_x = 0.5 * (min(ndc_xs) + max(ndc_xs))
+                shift_y = 0.5 * (min(ndc_ys) + max(ndc_ys))
+                tgt = tgt + right * (shift_x * dist * tan_x * 0.5) + up * (shift_y * dist * tan_y * 0.5)
 
         if off := cam_cfg.get("target_offset"):
             tgt = tgt + Vector(off)
