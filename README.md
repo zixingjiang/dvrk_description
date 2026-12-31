@@ -25,14 +25,14 @@ Unofficial URDF descriptions for the [da Vinci Research Kit (dVRK)](https://gith
   </tbody>
 </table>
 
-Compared with [dvrk_model](https://github.com/jhu-dvrk/dvrk_model):
-- Standalone URDF/xacro (no ROS launch or RViz dependencies).
-- High-poly Classic meshes from [dvrk_env](https://github.com/WPI-AIM/dvrk_env), multi-material `.dae` visuals, and mimic-joint parallel linkages.
-- [REP-103](#coordinate-frames) frames with mesh alignment and tool naming fixes.
+Compared with the official [dvrk_model](https://github.com/jhu-dvrk/dvrk_model):
+- Standalone URDF/xacro with no ROS dependencies.
+- Multi-material `.dae` visuals, mimic-joint parallel linkages, high-poly Classic meshes from [dvrk_env](https://github.com/WPI-AIM/dvrk_env), and mesh alignment / tool naming fixes (partially adopted upstream in [`1113a39`](https://github.com/jhu-dvrk/dvrk_model/commit/1113a39e487daf3166798190a6885f8cf10b6d4b) and [`ff60ae3`](https://github.com/jhu-dvrk/dvrk_model/commit/ff60ae3631e6f14c1a9c262e66fa1902e6d8aaa8)).
+- [REP-103](#coordinate-frames) frames and unified `+Z` joint axes.
 
 ## Disclaimer
-- Kinematics and dynamics parameters (especially inertials) are approximate.
-- Only low-poly meshes are available for the Si generation.
+- Kinematics and inertial parameters are approximate.
+- Only low-poly meshes are available for the Si arm bodies.
 
 ## Contents
 
@@ -41,8 +41,8 @@ Compared with [dvrk_model](https://github.com/jhu-dvrk/dvrk_model):
 | ECM | Endoscopic Camera Manipulator | [`urdf/classic/ecm.macro.xacro`](urdf/classic/ecm.macro.xacro) | [`urdf/si/ecm.macro.xacro`](urdf/si/ecm.macro.xacro) |
 | PSM | Patient Side Manipulator | [`urdf/classic/psm.macro.xacro`](urdf/classic/psm.macro.xacro) | [`urdf/si/psm.macro.xacro`](urdf/si/psm.macro.xacro) |
 | SUJ | Setup Joints | [`urdf/classic/suj.macro.xacro`](urdf/classic/suj.macro.xacro) | [`urdf/si/suj.macro.xacro`](urdf/si/suj.macro.xacro) |
-| MTM | Master Tool Manipulator (shared) | [`urdf/classic/mtm.macro.xacro`](urdf/classic/mtm.macro.xacro) | — |
-| Tools | `sca_8mm`, `cadiere_8mm`, `rts_5mm`, `lnd_8mm` | [`urdf/classic/tool.macro.xacro`](urdf/classic/tool.macro.xacro) | [`urdf/si/tool.macro.xacro`](urdf/si/tool.macro.xacro) |
+| MTM | Master Tele Manipulator (shared) | [`urdf/classic/mtm.macro.xacro`](urdf/classic/mtm.macro.xacro) | — |
+| Tools | 13 surgical instruments | [`urdf/classic/tool.macro.xacro`](urdf/classic/tool.macro.xacro) | [`urdf/si/tool.macro.xacro`](urdf/si/tool.macro.xacro) |
 
 ### Arms
 
@@ -76,21 +76,57 @@ Compared with [dvrk_model](https://github.com/jhu-dvrk/dvrk_model):
 
 ### Tools
 
+Shared across Classic and Si via `tool:=<name>`:
+
 <table width="100%">
-  <thead>
-    <tr>
-      <th width="25%" align="center">8mm Small Clip Applier (Classic)</th>
-      <th width="25%" align="center">8mm Cadiere Forceps (Classic)</th>
-      <th width="25%" align="center">5mm Round Tip Scissors (Classic)</th>
-      <th width="25%" align="center">8mm Large Needle Driver (Si)</th>
-    </tr>
-  </thead>
   <tbody>
     <tr>
-      <td align="center"><a href="images/tool_sca_classic.png"><img src="images/tool_sca_classic.png" alt="8mm Small Clip Applier" width="100%"></a></td>
-      <td align="center"><a href="images/tool_cadiere_classic.png"><img src="images/tool_cadiere_classic.png" alt="8mm Cadiere Forceps" width="100%"></a></td>
-      <td align="center"><a href="images/tool_rts_classic.png"><img src="images/tool_rts_classic.png" alt="5mm Round Tip Scissors" width="100%"></a></td>
-      <td align="center"><a href="images/tool_lnd_si.png"><img src="images/tool_lnd_si.png" alt="8mm Large Needle Driver" width="100%"></a></td>
+      <th width="25%" align="center">Large Needle Driver<br><code>lnd_8mm</code></th>
+      <th width="25%" align="center">Mega Needle Driver<br><code>mnd_8mm</code></th>
+      <th width="25%" align="center">Mega SutureCut<br><code>msnd_8mm</code></th>
+      <th width="25%" align="center">Monopolar Curved Scissors<br><code>mcs_8mm</code></th>
+    </tr>
+    <tr>
+      <td align="center"><a href="images/tool_lnd_8mm.png"><img src="images/tool_lnd_8mm.png" alt="8mm Large Needle Driver" width="100%"></a></td>
+      <td align="center"><a href="images/tool_mnd_8mm.png"><img src="images/tool_mnd_8mm.png" alt="8mm Mega Needle Driver" width="100%"></a></td>
+      <td align="center"><a href="images/tool_msnd_8mm.png"><img src="images/tool_msnd_8mm.png" alt="8mm Mega SutureCut Needle Driver" width="100%"></a></td>
+      <td align="center"><a href="images/tool_mcs_8mm.png"><img src="images/tool_mcs_8mm.png" alt="8mm Monopolar Curved Scissors" width="100%"></a></td>
+    </tr>
+    <tr>
+      <th width="25%" align="center">Cadiere Forceps<br><code>cadiere_8mm</code></th>
+      <th width="25%" align="center">ProGrasp Forceps<br><code>prograsp_8mm</code></th>
+      <th width="25%" align="center">Maryland Bipolar Forceps<br><code>mbf_8mm</code></th>
+      <th width="25%" align="center">8mm Round Tip Scissors<br><code>rts_8mm</code></th>
+    </tr>
+    <tr>
+      <td align="center"><a href="images/tool_cadiere_8mm.png"><img src="images/tool_cadiere_8mm.png" alt="8mm Cadiere Forceps" width="100%"></a></td>
+      <td align="center"><a href="images/tool_prograsp_8mm.png"><img src="images/tool_prograsp_8mm.png" alt="8mm ProGrasp Forceps" width="100%"></a></td>
+      <td align="center"><a href="images/tool_mbf_8mm.png"><img src="images/tool_mbf_8mm.png" alt="8mm Maryland Bipolar Forceps" width="100%"></a></td>
+      <td align="center"><a href="images/tool_rts_8mm.png"><img src="images/tool_rts_8mm.png" alt="8mm Round Tip Scissors" width="100%"></a></td>
+    </tr>
+    <tr>
+      <th width="25%" align="center">Small Clip Applier<br><code>sca_8mm</code></th>
+      <th width="25%" align="center">Medium-Large Clip Applier<br><code>mlca_8mm</code></th>
+      <th width="25%" align="center">Permanent Cautery Hook<br><code>pch_8mm</code></th>
+      <th width="25%" align="center">Permanent Cautery Spatula<br><code>pcs_8mm</code></th>
+    </tr>
+    <tr>
+      <td align="center"><a href="images/tool_sca_8mm.png"><img src="images/tool_sca_8mm.png" alt="8mm Small Clip Applier" width="100%"></a></td>
+      <td align="center"><a href="images/tool_mlca_8mm.png"><img src="images/tool_mlca_8mm.png" alt="8mm Medium-Large Clip Applier" width="100%"></a></td>
+      <td align="center"><a href="images/tool_pch_8mm.png"><img src="images/tool_pch_8mm.png" alt="8mm Permanent Cautery Hook" width="100%"></a></td>
+      <td align="center"><a href="images/tool_pcs_8mm.png"><img src="images/tool_pcs_8mm.png" alt="8mm Permanent Cautery Spatula" width="100%"></a></td>
+    </tr>
+    <tr>
+      <th width="25%" align="center">5mm Round Tip Scissors<br><code>rts_5mm</code></th>
+      <td width="25%"></td>
+      <td width="25%"></td>
+      <td width="25%"></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="images/tool_rts_5mm.png"><img src="images/tool_rts_5mm.png" alt="5mm Round Tip Scissors" width="100%"></a></td>
+      <td></td>
+      <td></td>
+      <td></td>
     </tr>
   </tbody>
 </table>
@@ -131,4 +167,4 @@ Built on [dvrk_model](https://github.com/jhu-dvrk/dvrk_model) (JHU) and [dvrk_en
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream asset licenses and disclaimers.

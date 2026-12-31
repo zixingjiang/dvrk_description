@@ -2,7 +2,7 @@
 <robot name="mtm-classic" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!--
-        Example 03: MTM Classic — Master Tool Manipulator (Classic / Si generation).
+        Example 03: MTM Classic — Master Tele Manipulator (Classic / Si generation).
 
         Arguments:
             side:=  left (default) or right
