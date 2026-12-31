@@ -3,67 +3,66 @@
 
     <xacro:include filename="$(find dvrk_description)/urdf/si/psm.macro.xacro"/>
 
-    <!-- Macro for an ECM (Si generation) -->
+    <!-- Macro for an ECM (Si generation, matching ECM_Si_physical.json & full-length Si_straight scope) -->
     <xacro:macro name="ecm_si" params="prefix show_RCM:='false' parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <xacro:psm_ecm_body_si
             prefix="${prefix}"
             show_RCM="${show_RCM}"
+            pitch_lower="-1.10"
+            pitch_upper="1.04"
+            pitch3_mesh="package://dvrk_description/meshes/si/ecm/pitch3.dae"
             parent_link="${parent_link}"
             xyz="${xyz}"
             rpy="${rpy}"/>
         <link name="${prefix}insertion_link">
             <visual>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/psm_ecm/insertion_ecm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/ecm/insertion.dae"/>
                 </geometry>
             </visual>
             <collision>
-                <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/psm_ecm/insertion_ecm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/ecm/insertion.dae"/>
                 </geometry>
             </collision>
-            <inertial>
-                <mass value="0.46526"/>
-                <origin xyz="0.00016296 -0.058844 0.0" rpy="0 0 0"/>
-                <inertia ixx="0.00020925" ixy="1.7636E-07" ixz="0.0" iyy="0.00043221" iyz="0.0" izz="0.00043221"/>
-            </inertial>
         </link>
         <link name="${prefix}endoscope_link">
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/psm_ecm/endoscope.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/ecm/endoscope.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/si/psm_ecm/endoscope.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/si/ecm/endoscope.dae"/>
                 </geometry>
             </collision>
         </link>
         <joint name="${prefix}insertion_joint" type="prismatic">
             <parent link="${prefix}pitch3_link"/>
             <child link="${prefix}insertion_link"/>
-            <origin xyz="${-0.41911+0.1249} -0.05061 0" rpy="0 ${pi/2} 0"/>
+            <origin xyz="0.0922 -0.2012 0" rpy="${pi/2} ${pi - 3.14159625} ${pi}"/>
             <axis xyz="0 0 1"/>
-            <limit lower="0.0" upper="0.2987" effort="10" velocity="0.02"/>
+            <limit lower="0.0" upper="0.259" effort="70.900" velocity="0.4"/>
         </joint>
         <joint name="${prefix}endoscope_joint" type="revolute">
             <parent link="${prefix}insertion_link"/>
             <child link="${prefix}endoscope_link"/>
-            <origin xyz="0 ${-0.05591} 0" rpy="0 0 0"/>
+            <origin xyz="-1.2204389569757e-06 4.3891939457356e-12 1.1728164845404e-06"
+                    rpy="-0.000003 0 ${pi/2 - 3.14159625}"/>
             <axis xyz="0 0 1"/>
-            <limit lower="${-pi}" upper="${pi}" effort="10" velocity="1.0"/>
+            <limit lower="-1.54" upper="1.54" effort="6.81923" velocity="0.4"/>
         </joint>
-        <!-- End-effector link -->
+        <!-- End-effector / lens frame (REP-103: +Z forward along optical axis, +X right, +Y down) -->
         <link name="${prefix}ee_link"/>
         <joint name="${prefix}ee_joint" type="fixed">
             <parent link="${prefix}endoscope_link"/>
             <child link="${prefix}ee_link"/>
-            <origin xyz="0 0 0.3976" rpy="0 0 0"/>
+            <origin xyz="0 0 0.3829" rpy="0 0 0"/>
         </joint>
     </xacro:macro>
 

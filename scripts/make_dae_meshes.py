@@ -97,30 +97,36 @@ def tf(xyz=(0.0, 0.0, 0.0), rpy=(0.0, 0.0, 0.0), scale: float = 1.0) -> Matrix:
     return mat
 
 
-def trim_si_straight_tip(mesh: bpy.types.Mesh) -> None:
-    """Trim upstream Si_straight's 60 cm straight tube endcap to match our 397.6 mm ee_link."""
+def align_si_straight_shaft(mesh: bpy.types.Mesh) -> None:
+    """Adjust upstream Si_straight's 600 mm parametric shaft to 309.9 mm so the ribbed sleeve
+    seats in ECM_main_insertion (matching the real 386 mm working / ~554 mm total Si scope)
+    while keeping the lens tip at the exact ECM_Si.json ee_link (+0.3829 m from adaptor)."""
     for v in mesh.vertices:
         if v.co.z > 0.50:
-            v.co.z -= 0.2604
+            v.co.z -= 0.2901
     mesh.update()
 
 
-def extract_si_sterile_adapter_plate(mesh: bpy.types.Mesh) -> None:
-    """Keep only the flat rear mounting plate of si/tool/base.stl and thicken to 11.5 mm sterile adapter."""
-    lbls = loose_labels_by_size(mesh)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.verts.ensure_lookup_table()
-    # Part 0 is the old boxy blue shell (778 tris); part 1 is the rear mounting plate (12 tris)
-    del_verts = [bm.verts[i] for i, lbl in enumerate(lbls) if lbl != 1]
-    bmesh.ops.delete(bm, geom=del_verts, context="VERTS")
-    # In base.stl local frame (before Rz(-pi/2)), plate thickness is along +X in [0.0, 0.0025]
-    for v in bm.verts:
-        if v.co.x > 1e-4:
-            v.co.x = 0.0115
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
+def keep_obj_materials(keep: set[str]) -> Callable[[bpy.types.Mesh], None]:
+    """Delete faces whose imported OBJ material name is not in `keep` (preserves exact vertices)."""
+    def _filter(mesh: bpy.types.Mesh) -> None:
+        slot_names = [re.sub(r"\.\d{3}$", "", m.name) if m is not None else "" for m in mesh.materials]
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bm.faces.ensure_lookup_table()
+        del_faces = [
+            f for f in bm.faces
+            if (slot_names[f.material_index] if f.material_index < len(slot_names) else "") not in keep
+        ]
+        if del_faces:
+            bmesh.ops.delete(bm, geom=del_faces, context="FACES")
+            loose_verts = [v for v in bm.verts if not v.link_faces]
+            if loose_verts:
+                bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+    return _filter
 
 
 def paint_by_obj_mtl(
@@ -433,28 +439,56 @@ def paint_si_suj_tower_column(mesh: bpy.types.Mesh) -> list[str]:
     return out
 
 
-def paint_si_roll(mesh: bpy.types.Mesh) -> list[str]:
-    """Paint Si roll link: dark charcoal rotary collar + Intuitive Si cool-gray arm shroud."""
+def paint_si_usm_yaw(mesh: bpy.types.Mesh) -> list[str]:
+    """Paint upstream Si USM_yaw: dark charcoal rear rotary collar + white arm shroud."""
+    bisect_mesh_planes(
+        mesh,
+        [((0.0, 0.0, -0.014), (0.0, 0.0, 1.0), lambda f: f.calc_center_median().y < 0.055)],
+    )
     return [
-        "DVRK Charcoal" if p.center.x < 0.0135 else "DVRK SiArmGray"
+        "DVRK Charcoal" if (p.center.z > -0.014 and p.center.y < 0.055) else "DVRK SiWhite"
         for p in mesh.polygons
     ]
 
 
-def paint_si_pitch3(mesh: bpy.types.Mesh) -> list[str]:
-    """Paint Si insertion spar: cool-gray spar, jet-black cannula clamp, stainless cannula."""
+def paint_si_psm_pitch3(mesh: bpy.types.Mesh) -> list[str]:
+    """Paint upstream Si USM_pitch_4: white insertion spar, jet-black cannula clamp, stainless cannula."""
     bisect_mesh_planes(
         mesh,
-        [((0.0506, 0.0, 0.0), (1.0, 0.0, 0.0), lambda f: f.calc_center_median().z < -0.0670)],
+        [
+            ((0.0435, 0.0, 0.0), (1.0, 0.0, 0.0), lambda f: f.calc_center_median().y > 0.067),
+            ((0.0, 0.0935, 0.0), (0.0, 1.0, 0.0), lambda f: f.calc_center_median().x > 0.075),
+        ],
     )
     out: list[str] = []
     for p in mesh.polygons:
-        if p.center.z < -0.0930:
-            out.append("DVRK Silver")     # Tapered stainless cannula sleeve (TRUE_CROSS=0)
-        elif p.center.z < -0.0670 and p.center.x > 0.0506:
+        if p.center.y > 0.0935 and p.center.x > 0.075:
+            out.append("DVRK Silver")     # Cylindrical stainless cannula sleeve
+        elif p.center.y > 0.067 and p.center.x > 0.0435:
             out.append("DVRK Black")      # Jet-black protruding cannula mount bracket
         else:
-            out.append("DVRK SiArmGray")  # Cool-gray insertion rail spar
+            out.append("DVRK SiWhite")    # Matte white insertion rail spar
+    return out
+
+
+def paint_si_ecm_pitch3(mesh: bpy.types.Mesh) -> list[str]:
+    """Paint upstream Si ECM_pitch_3: white guide rail, jet-black scope clamp, stainless cannula."""
+    bisect_mesh_planes(
+        mesh,
+        [
+            ((0.0365, 0.0, 0.0), (1.0, 0.0, 0.0), lambda f: f.calc_center_median().y > 0.072),
+            ((0.0, 0.132, 0.0), (0.0, 1.0, 0.0), lambda f: math.hypot(f.calc_center_median().x - 0.0922, f.calc_center_median().z) < 0.010),
+        ],
+    )
+    out: list[str] = []
+    for p in mesh.polygons:
+        r = math.hypot(p.center.x - 0.0922, p.center.z)
+        if p.center.y > 0.132 and r < 0.0095:
+            out.append("DVRK Silver")     # Lower stainless cannula sleeve
+        elif p.center.y > 0.072 and p.center.x > 0.0365:
+            out.append("DVRK Black")      # Jet-black protruding scope clamp
+        else:
+            out.append("DVRK SiWhite")    # Matte white ECM vertical guide rail
     return out
 
 
@@ -464,8 +498,12 @@ def paint_si_pitch3(mesh: bpy.types.Mesh) -> list[str]:
 PI = math.pi
 I4 = Matrix.Identity(4)
 R_YAW_MAP = tf(rpy=(0.0, 0.0, -PI / 2))  # upstream wrist_yaw (+Y distal) -> REP-103 (+X distal)
-M_HOUSING_SI = tf((0.0, -0.02921, 0.0), (0.0, 0.0, PI / 2)) @ tf(rpy=(0.0, -PI / 2, PI / 2))
-M_SI_ENDO = tf((0.0, 0.0, -0.1000), (0.0, 0.0, PI))
+# Upstream Si housing_Si & roll_4670 mapped into REP-103 tool_mount_link (= dm adaptor_link @ Rz(-pi/2))
+M_HOUSING_SI = tf(rpy=(0.0, 0.0, PI / 2)) @ tf(rpy=(0.0, -PI / 2, PI / 2))
+M_ROLL_4670 = tf(rpy=(0.0, 0.0, PI / 2)) @ tf((0.0, 0.0, 0.4670 + 0.02975), (-PI / 2, 0.0, PI / 2), 0.1)
+# Upstream Si_straight endoscope offset in REP-103 endoscope_link (= dm carriage_link @ Rz(+pi/2)):
+# seats the ribbed clamp sleeve (z_scad in [0.050, 0.120]) centered in ECM_main_insertion.
+M_SI_ENDO = tf((0.0, 0.0, -0.0850))
 
 
 @dataclass(frozen=True)
@@ -549,17 +587,11 @@ MTL_CAUTERY_SPATULA = paint_by_obj_mtl(
 
 def _si_housing_parts() -> list[PartSpec]:
     return [
-        repo_part(
-            "si/tool/base.stl",
-            tf((0.0, 0.0, 0.0), (0.0, 0.0, -PI / 2)),
-            paint_solid("DVRK SiWhite"),
-            mesh_filter=extract_si_sterile_adapter_plate,
-        ),
         dvrk_part(
             "instruments/housing/Si/housing_Si.obj",
             M_HOUSING_SI,
             MTL_HOUSING_SI,
-            target_tris=5500,
+            target_tris=6000,
         ),
     ]
 
@@ -684,31 +716,41 @@ ASSETS: dict[str, list[PartSpec]] = {
     "si/suj/yaw3_psm12.dae": [repo_part("si/suj/yaw3_psm12.stl", I4, paint_solid("DVRK SiWhite"))],
     "si/suj/yaw3_psm3.dae":  [repo_part("si/suj/yaw3_psm3.stl", I4, paint_solid("DVRK SiWhite"))],
 
-    # ---- Si PSM / ECM ----
-    "si/psm_ecm/base.dae":          [repo_part("si/psm_ecm/base.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/psm_ecm/roll.dae":          [repo_part("si/psm_ecm/roll.stl", I4, paint_si_roll)],
-    "si/psm_ecm/pitch1.dae":        [repo_part("si/psm_ecm/pitch1.stl", I4, paint_solid("DVRK SiArmGray"))],
-    "si/psm_ecm/pitch2.dae":        [repo_part("si/psm_ecm/pitch2.stl", I4, paint_solid("DVRK SiArmGray"))],
-    "si/psm_ecm/pitch3.dae":        [repo_part("si/psm_ecm/pitch3.stl", I4, paint_si_pitch3)],
-    "si/psm_ecm/insertion.dae":     [repo_part("si/psm_ecm/insertion.stl", I4, paint_solid("DVRK SiWhite"))],
-    "si/psm_ecm/insertion_ecm.dae": [repo_part("si/psm_ecm/insertion_ecm.stl", I4, paint_solid("DVRK ColumnGray"))],
-    # Upgraded Si HD straight endoscope from jhu-dvrk/dvrk_model (5 merged parts, aligned to clamp & ee_link)
-    "si/psm_ecm/endoscope.dae": [
+    # ---- Si USM (shared arm structure from jhu-dvrk/dvrk_model, unmodified local frames) ----
+    "si/usm/base.dae":   [dvrk_part("arms/Si/USM/USM_base.stl",    I4, paint_solid("DVRK SiWhite"))],
+    "si/usm/yaw.dae":    [dvrk_part("arms/Si/USM/USM_yaw.stl",     I4, paint_si_usm_yaw)],
+    "si/usm/pitch.dae":  [dvrk_part("arms/Si/USM/USM_pitch.stl",   I4, paint_solid("DVRK SiArmGray"))],
+    "si/usm/pitch2.dae": [dvrk_part("arms/Si/USM/USM_pitch_3.stl", I4, paint_solid("DVRK SiArmGray"))],
+
+    # ---- Si PSM distal links (dual-stage telescopic insertion from jhu-dvrk/dvrk_model) ----
+    "si/psm/pitch3.dae":     [dvrk_part("arms/Si/USM/USM_pitch_4.stl",     I4, paint_si_psm_pitch3)],
+    "si/psm/insertion1.dae": [dvrk_part("arms/Si/PSM/PSM_insertion_1.stl", I4, paint_solid("DVRK ColumnGray"))],
+    "si/psm/insertion2.dae": [dvrk_part("arms/Si/PSM/PSM_insertion_2.stl", I4, paint_solid("DVRK SiWhite"))],
+
+    # ---- Si ECM distal links & full-length unmodified Si_straight endoscope ----
+    "si/ecm/pitch3.dae":    [dvrk_part("arms/Si/ECM/ECM_pitch_3.stl",        I4, paint_si_ecm_pitch3)],
+    "si/ecm/insertion.dae": [dvrk_part("arms/Si/ECM/ECM_main_insertion.stl", I4, paint_solid("DVRK Charcoal"))],
+    "si/ecm/endoscope.dae": [
         dvrk_part("endoscopes/Si_straight/Si_straight_body.stl",  M_SI_ENDO, paint_solid("DVRK Charcoal")),
         dvrk_part("endoscopes/Si_straight/Si_straight_black.stl", M_SI_ENDO, paint_solid("DVRK Black")),
         dvrk_part("endoscopes/Si_straight/Si_straight_green.stl", M_SI_ENDO, paint_solid("DVRK StripGreen")),
-        dvrk_part("endoscopes/Si_straight/Si_straight_metal.stl", M_SI_ENDO, paint_solid("DVRK Silver"), mesh_filter=trim_si_straight_tip),
-        dvrk_part("endoscopes/Si_straight/Si_straight_lens.stl",  M_SI_ENDO, paint_solid("DVRK Black"),  mesh_filter=trim_si_straight_tip),
+        dvrk_part("endoscopes/Si_straight/Si_straight_metal.stl", M_SI_ENDO, paint_solid("DVRK Silver"), mesh_filter=align_si_straight_shaft),
+        dvrk_part("endoscopes/Si_straight/Si_straight_lens.stl",  M_SI_ENDO, paint_solid("DVRK Black"),  mesh_filter=align_si_straight_shaft),
     ],
 
-    # ---- Si Tool Housings + Shafts (upgraded sculpted housing_Si from jhu-dvrk/dvrk_model) ----
+    # ---- Si Tool Housings + Shafts (exact upstream housing_Si + roll_4670 / roll_4532 lengths) ----
     "si/tool/shaft_8mm.dae": [
         *_si_housing_parts(),
-        repo_part("si/tool/shaft_8mm.stl", tf((0.0, -0.02921, 0.04388)), paint_solid("DVRK Black")),
+        dvrk_part(
+            "instruments/roll/4670/roll_4670.obj",
+            M_ROLL_4670,
+            paint_solid("DVRK Black"),
+            mesh_filter=keep_obj_materials({"tool_shaft"}),
+        ),
     ],
     "si/tool/shaft_5mm.dae": [
         *_si_housing_parts(),
-        repo_part("classic/tool/shaft_5mm.stl", tf((0.0, -0.02921, 0.04326)), paint_solid("DVRK Black")),
+        PartSpec("@cylinder:0.0025:0.05143:0.45050", I4, paint_solid("DVRK Black"), source="cylinder"),
     ],
 
     # ---- Shared 8mm EndoWrist Assemblies (jhu-dvrk/dvrk_model, generation-agnostic, baked into REP-103) ----
@@ -918,16 +960,35 @@ def build_asset(
     bm_merged = bmesh.new()
 
     for part in parts:
-        if part.source == "dvrk_model":
-            assert dvrk_model_root is not None, (
-                f"{dst_rel} requires --dvrk-model pointing to a jhu-dvrk/dvrk_model checkout"
+        if part.source == "cylinder":
+            _, r_s, z0_s, z1_s = part.src_rel.split(":")
+            r, z0, z1 = float(r_s), float(z0_s), float(z1_s)
+            bm_c = bmesh.new()
+            bmesh.ops.create_cone(
+                bm_c,
+                cap_ends=True,
+                cap_tris=True,
+                segments=32,
+                radius1=r,
+                radius2=r,
+                depth=z1 - z0,
+                matrix=Matrix.Translation((0.0, 0.0, 0.5 * (z0 + z1))),
             )
-            src_path = dvrk_model_root / "meshes" / part.src_rel
+            c_mesh = bpy.data.meshes.new("_cyl")
+            bm_c.to_mesh(c_mesh)
+            bm_c.free()
+            ob = bpy.data.objects.new("_cyl", c_mesh)
+            bpy.context.scene.collection.objects.link(ob)
         else:
-            src_path = src_root / part.src_rel
-        assert src_path.is_file(), f"missing source mesh: {src_path}"
-
-        ob = import_part_object(src_path)
+            if part.source == "dvrk_model":
+                assert dvrk_model_root is not None, (
+                    f"{dst_rel} requires --dvrk-model pointing to a jhu-dvrk/dvrk_model checkout"
+                )
+                src_path = dvrk_model_root / "meshes" / part.src_rel
+            else:
+                src_path = src_root / part.src_rel
+            assert src_path.is_file(), f"missing source mesh: {src_path}"
+            ob = import_part_object(src_path)
         mesh = ob.data
         if part.mesh_filter is not None:
             part.mesh_filter(mesh)

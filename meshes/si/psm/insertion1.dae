@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 4.5.14 LTS commit date:2026-09-14, commit time:14:54, hash:62c1db4208e8</authoring_tool>
+    </contributor>
+    <created>2027-01-01T02:30:03</created>
+    <modified>2027-01-01T02:30:03</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="DVRK_ColumnGray-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.36 0.374 0.396 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.5</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="DVRK_ColumnGray-material" name="DVRK ColumnGray">
+      <instance_effect url="#DVRK_ColumnGray-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="insertion1-mesh" name="insertion1">
+      <mesh>
+        <source id="insertion1-mesh-positions">
+          <float_array id="insertion1-mesh-positions-array" count="84">0.01519989 -0.023 -0.1044063 0.009199917 -0.023 -0.1044063 0.01690888 -0.02100002 -0.1044063 0.006199896 -0.01999998 -0.1044063 0.006199955 -0.01099997 -0.1044063 0.00119996 -0.01099997 -0.1044063 1.99964e-4 -0.00999999 -0.1044063 0.01520007 0.02299994 -0.1044063 0.01690906 0.0209999 -0.1044063 0.009200036 0.02299994 -0.1044063 0.006200015 0.01999998 -0.1044063 0.006200015 0.01099997 -0.1044063 2.00036e-4 0.00999999 -0.1044063 0.00120002 0.01099997 -0.1044063 0.01690888 -0.02100002 0.1005936 0.009199917 -0.023 0.1005936 0.01519989 -0.023 0.1005936 0.006199896 -0.01999998 0.1005936 0.006199955 -0.01099997 0.1005936 1.99964e-4 -0.00999999 0.1005936 0.00119996 -0.01099997 0.1005936 0.009200036 0.02299994 0.1005936 0.01690906 0.0209999 0.1005936 0.01520007 0.02299994 0.1005936 0.006200015 0.01099997 0.1005936 0.006200015 0.01999998 0.1005936 0.00120002 0.01099997 0.1005936 2.00036e-4 0.00999999 0.1005936</float_array>
+          <technique_common>
+            <accessor source="#insertion1-mesh-positions-array" count="28" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="insertion1-mesh-normals">
+          <float_array id="insertion1-mesh-normals-array" count="156">0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0.7602459 -0.6496354 0 0.7602459 -0.6496354 0 -3.41485e-6 -1 0 -3.41485e-6 -1 0 -0.7071095 -0.7071042 0 -0.7071095 -0.7071042 0 -1 3.62181e-6 0 -1 3.62181e-6 0 -3.53903e-6 -1 0 -3.53903e-6 -1 0 -0.7071094 -0.7071042 0 -0.7071094 -0.7071042 0 -1 3.59651e-6 0 -1 3.59651e-6 0 -0.7071043 0.7071093 0 -0.7071043 0.7071093 0 3.53903e-6 1 0 3.53903e-6 1 0 -1 3.57007e-6 0 -1 3.57007e-6 0 -0.7071042 0.7071093 0 -0.7071042 0.7071093 0 3.41485e-6 1 0 3.41485e-6 1 0 0.7602508 0.6496297 0 0.7602508 0.6496297 0 1 -3.59224e-6 0 1 -3.59224e-6 0</float_array>
+          <technique_common>
+            <accessor source="#insertion1-mesh-normals-array" count="52" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="insertion1-mesh-vertices">
+          <input semantic="POSITION" source="#insertion1-mesh-positions"/>
+        </vertices>
+        <triangles material="DVRK_ColumnGray-material" count="52">
+          <input semantic="VERTEX" source="#insertion1-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#insertion1-mesh-normals" offset="1"/>
+          <p>0 0 1 0 2 0 1 1 3 1 2 1 3 2 4 2 2 2 4 3 5 3 6 3 7 4 8 4 9 4 10 5 8 5 11 5 8 6 10 6 9 6 12 7 13 7 11 7 8 8 4 8 11 8 4 9 8 9 2 9 4 10 12 10 11 10 12 11 4 11 6 11 14 12 15 12 16 12 14 13 17 13 15 13 14 14 18 14 17 14 19 15 20 15 18 15 21 16 22 16 23 16 24 17 22 17 25 17 21 18 25 18 22 18 24 19 26 19 27 19 24 20 18 20 22 20 14 21 22 21 18 21 24 22 27 22 18 22 19 23 18 23 27 23 2 24 14 24 16 24 2 25 16 25 0 25 0 26 16 26 15 26 0 27 15 27 1 27 1 28 15 28 17 28 1 29 17 29 3 29 3 30 17 30 18 30 3 31 18 31 4 31 4 32 18 32 20 32 4 33 20 33 5 33 5 34 20 34 19 34 5 35 19 35 6 35 6 36 19 36 27 36 6 37 27 37 12 37 12 38 27 38 26 38 12 39 26 39 13 39 13 40 26 40 24 40 13 41 24 41 11 41 11 42 24 42 25 42 11 43 25 43 10 43 10 44 25 44 21 44 10 45 21 45 9 45 9 46 21 46 23 46 9 47 23 47 7 47 7 48 23 48 22 48 7 49 22 49 8 49 8 50 22 50 14 50 8 51 14 51 2 51</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="insertion1" name="insertion1" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#insertion1-mesh" name="insertion1">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="DVRK_ColumnGray-material" target="#DVRK_ColumnGray-material"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

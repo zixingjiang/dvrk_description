@@ -34,33 +34,33 @@
         <joint name="SUJ_psm3_yaw3_joint" value="1.1524"/>
 
         <!-- ECM -->
-        <joint name="ECM_roll_joint" value="0.003"/>
-        <joint name="ECM_pitch_joint" value="-0.772"/>
-        <joint name="ECM_insertion_joint" value="0.183"/>
+        <joint name="ECM_roll_joint" value="0.210"/>
+        <joint name="ECM_pitch_joint" value="-0.568"/>
+        <joint name="ECM_insertion_joint" value="0.158"/>
         <joint name="ECM_endoscope_joint" value="0.000"/>
 
         <!-- PSM1 (right working arm, 8mm Large Needle Driver) -->
-        <joint name="PSM1_roll_joint" value="0.892"/>
-        <joint name="PSM1_pitch_joint" value="-0.996"/>
-        <joint name="PSM1_insertion_joint" value="0.251"/>
+        <joint name="PSM1_roll_joint" value="1.004"/>
+        <joint name="PSM1_pitch_joint" value="-0.913"/>
+        <joint name="PSM1_insertion_joint" value="0.263"/>
         <joint name="PSM1_tool_roll_joint" value="0.350"/>
         <joint name="PSM1_tool_pitch_joint" value="0.180"/>
         <joint name="PSM1_tool_yaw_joint" value="-0.150"/>
         <joint name="PSM1_tool_jaw_joint" value="0.420"/>
 
         <!-- PSM2 (left inner working arm, 8mm Mega SutureCut) -->
-        <joint name="PSM2_roll_joint" value="-0.867"/>
-        <joint name="PSM2_pitch_joint" value="-0.893"/>
-        <joint name="PSM2_insertion_joint" value="0.243"/>
+        <joint name="PSM2_roll_joint" value="-0.679"/>
+        <joint name="PSM2_pitch_joint" value="-0.680"/>
+        <joint name="PSM2_insertion_joint" value="0.226"/>
         <joint name="PSM2_tool_roll_joint" value="-0.350"/>
         <joint name="PSM2_tool_pitch_joint" value="0.180"/>
         <joint name="PSM2_tool_yaw_joint" value="0.150"/>
         <joint name="PSM2_tool_jaw_joint" value="0.420"/>
 
         <!-- PSM3 (4th arm lateral flank, 8mm ProGrasp Forceps) -->
-        <joint name="PSM3_roll_joint" value="-1.002"/>
-        <joint name="PSM3_pitch_joint" value="-0.582"/>
-        <joint name="PSM3_insertion_joint" value="0.272"/>
+        <joint name="PSM3_roll_joint" value="-0.861"/>
+        <joint name="PSM3_pitch_joint" value="-0.330"/>
+        <joint name="PSM3_insertion_joint" value="0.231"/>
         <joint name="PSM3_tool_roll_joint" value="-0.300"/>
         <joint name="PSM3_tool_pitch_joint" value="-0.180"/>
         <joint name="PSM3_tool_yaw_joint" value="0.150"/>

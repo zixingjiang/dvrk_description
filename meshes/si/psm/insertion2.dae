@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 4.5.14 LTS commit date:2026-09-14, commit time:14:54, hash:62c1db4208e8</authoring_tool>
+    </contributor>
+    <created>2027-01-01T02:30:03</created>
+    <modified>2027-01-01T02:30:03</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="DVRK_SiWhite-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <diffuse>
+              <color sid="diffuse">0.74 0.748 0.76 1</color>
+            </diffuse>
+            <index_of_refraction>
+              <float sid="ior">1.5</float>
+            </index_of_refraction>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_images/>
+  <library_materials>
+    <material id="DVRK_SiWhite-material" name="DVRK SiWhite">
+      <instance_effect url="#DVRK_SiWhite-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="insertion2-mesh" name="insertion2">
+      <mesh>
+        <source id="insertion2-mesh-positions">
+          <float_array id="insertion2-mesh-positions-array" count="72">0.03184992 -0.01134997 -0.0441398 0.02219992 -0.01899993 -0.0441398 0.01663994 -0.01399993 -0.0441398 0.03619992 -0.01899999 -0.0441398 0.03794991 -0.01700001 -0.0441398 0.03185003 0.01134997 -0.0441398 0.01664 0.01400005 -0.0441398 0.02220004 0.01899999 -0.0441398 0.03620004 0.01899993 -0.0441398 0.03795003 0.01699995 -0.0441398 0.03794991 -0.01134997 -0.0441398 0.03795003 0.01134997 -0.0441398 0.01663994 -0.01399993 0.0770936 0.02219992 -0.01899993 0.0770936 0.03184992 -0.01134997 0.0770936 0.03794991 -0.01700001 0.0770936 0.03619992 -0.01899999 0.0770936 0.02220004 0.01899999 0.0770936 0.01664 0.01400005 0.0770936 0.03185003 0.01134997 0.0770936 0.03795003 0.01699995 0.0770936 0.03620004 0.01899993 0.0770936 0.03794991 -0.01134997 0.0770936 0.03795003 0.01134997 0.0770936</float_array>
+          <technique_common>
+            <accessor source="#insertion2-mesh-positions-array" count="24" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="insertion2-mesh-normals">
+          <float_array id="insertion2-mesh-normals-array" count="132">0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0.7525742 -0.6585075 0 0.7525742 -0.6585075 0 -3.59224e-6 -1 0 -3.59224e-6 -1 0 -0.6686717 -0.7435578 0 -0.6686717 -0.7435578 0 -1 3.59224e-6 0 -1 3.59224e-6 0 -0.6686664 0.7435626 0 -0.6686664 0.7435626 0 3.59224e-6 1 0 3.59224e-6 1 0 0.7525792 0.6585019 0 0.7525792 0.6585019 0 1 -3.29672e-6 0 1 -3.29672e-6 0 -3.51154e-6 -1 0 -3.51154e-6 -1 0 1 -3.61041e-6 0 1 -3.61041e-6 0 3.66422e-6 1 0 3.66422e-6 1 0 1 -3.95606e-6 0 1 -3.95606e-6 0</float_array>
+          <technique_common>
+            <accessor source="#insertion2-mesh-normals-array" count="44" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="insertion2-mesh-vertices">
+          <input semantic="POSITION" source="#insertion2-mesh-positions"/>
+        </vertices>
+        <triangles material="DVRK_SiWhite-material" count="44">
+          <input semantic="VERTEX" source="#insertion2-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#insertion2-mesh-normals" offset="1"/>
+          <p>0 0 1 0 2 0 3 1 0 1 4 1 0 2 3 2 1 2 5 3 6 3 7 3 8 4 9 4 5 4 8 5 5 5 7 5 0 6 10 6 4 6 9 7 11 7 5 7 0 8 6 8 5 8 6 9 0 9 2 9 12 10 13 10 14 10 15 11 14 11 16 11 13 12 16 12 14 12 17 13 18 13 19 13 19 14 20 14 21 14 17 15 19 15 21 15 15 16 22 16 14 16 19 17 23 17 20 17 19 18 18 18 14 18 12 19 14 19 18 19 4 20 15 20 16 20 4 21 16 21 3 21 3 22 16 22 13 22 3 23 13 23 1 23 1 24 13 24 12 24 1 25 12 25 2 25 2 26 12 26 18 26 2 27 18 27 6 27 6 28 18 28 17 28 6 29 17 29 7 29 7 30 17 30 21 30 7 31 21 31 8 31 8 32 21 32 20 32 8 33 20 33 9 33 9 34 20 34 23 34 9 35 23 35 11 35 11 36 23 36 19 36 11 37 19 37 5 37 5 38 19 38 14 38 5 39 14 39 0 39 0 40 14 40 22 40 0 41 22 41 10 41 10 42 22 42 15 42 10 43 15 43 4 43</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="insertion2" name="insertion2" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#insertion2-mesh" name="insertion2">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="DVRK_SiWhite-material" target="#DVRK_SiWhite-material"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>
