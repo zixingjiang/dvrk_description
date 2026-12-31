@@ -1,93 +1,138 @@
-![banner](images/banner.png)
-
 # dVRK Description
-This repository provides **unofficial** URDF description files and meshes for the [da Vinci Research Kit (dVRK)](https://github.com/jhu-dvrk) surgical robots.
 
-Compared with the [official dVRK description](https://github.com/jhu-dvrk/dvrk_model) package:
+Unofficial URDF descriptions and meshes for the [da Vinci Research Kit (dVRK)](https://github.com/jhu-dvrk) surgical robots (Classic and Si generations).
 
-- It contains **URDF files only**, without ROS launch files or RViz configurations.
-- It offers **more realistic visuals** (especially for the Classic generation, thanks to the high‑poly meshes from the [dvrk_env](https://github.com/WPI-AIM/dvrk_env) repository), including improved colors and simulated parallel linkages via mimic joints.
-- It is **[REP‑103 compliant](#coordinate-frames)**.
-- It **fixes several issues** present in the official description, including misalgned meshes and incorrect tool names.
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="33%" align="center">Classic Patient Cart</th>
+      <th width="33%" align="center">Si Patient Cart</th>
+      <th width="33%" align="center">Surgeon Console</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="33%" align="center">
+        <a href="images/classic.png"><img src="images/classic.png" alt="Classic Patient Cart" width="100%"></a>
+      </td>
+      <td width="33%" align="center">
+        <a href="images/si.png"><img src="images/si.png" alt="Si Patient Cart" width="100%"></a>
+      </td>
+      <td width="33%" align="center">
+        <a href="images/console.png"><img src="images/console.png" alt="Surgeon Console" width="100%"></a>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
-> [!WARNING]
-> Kinematics and dynamics parameters in this package are guesstimated and may not be accurate (especially inertials). Use at your own discretion!
+Compared with the [official dVRK description](https://github.com/jhu-dvrk/dvrk_model):
+- URDF/xacro only, without ROS launch files or RViz configs.
+- High-poly Classic meshes from [dvrk_env](https://github.com/WPI-AIM/dvrk_env), improved colors, and simulated parallel linkages via mimic joints.
+- [REP-103 compliant](#coordinate-frames), with fixes for misaligned meshes and misnamed tools.
+
+## Disclaimer
+- Kinematics and dynamics parameters (especially inertials) are approximate.
+- For the Si generation, only low-poly meshes are available so far.
 
 ## Contents
 
+| Component | Description | Classic | Si |
+|-|-|-|-|
+| ECM | Endoscopic Camera Manipulator | [`urdf/classic/ecm.macro.xacro`](urdf/classic/ecm.macro.xacro) | [`urdf/si/ecm.macro.xacro`](urdf/si/ecm.macro.xacro) |
+| PSM | Patient Side Manipulator | [`urdf/classic/psm.macro.xacro`](urdf/classic/psm.macro.xacro) | [`urdf/si/psm.macro.xacro`](urdf/si/psm.macro.xacro) |
+| SUJ | Setup Joints | [`urdf/classic/suj.macro.xacro`](urdf/classic/suj.macro.xacro) | [`urdf/si/suj.macro.xacro`](urdf/si/suj.macro.xacro) |
+| MTM | Master Tool Manipulator (shared by Classic and Si) | [`urdf/classic/mtm.macro.xacro`](urdf/classic/mtm.macro.xacro) | — |
+| Tools | `sca_8mm`, `cadiere_8mm`, `rts_5mm`, `lnd_8mm` | [`urdf/classic/tool.macro.xacro`](urdf/classic/tool.macro.xacro) | [`urdf/si/tool.macro.xacro`](urdf/si/tool.macro.xacro) |
+
 ### Arms
-This package includes different arms of the dVRK system, both Classic and Si generations:
-- **ECM**: Endoscopic Camera Manipulator
-- **PSM**: Patient Side Manipulator
-- **SUJ**: Setup Joints
-- **MTM**: Master Tele Manipulator (Classic only; Si uses the same as Classic)
 
-Note that for the Si generation, only low-poly meshes are available for the time being.
-
-| | ECM | PSM | SUJ | MTM |
-|-|-|-|-|-|
-| Classic | ![ecm_classic](images/ecm_classic.png)| ![psm_classic](images/psm_classic.png)| ![suj_classic](images/suj_classic.png)| ![mtm_classic](images/mtm_classic.png)|
-| Si | ![ecm_si](images/ecm_si.png) | ![psm_si](images/psm_si.png) | ![suj_si](images/suj_si.png) |  |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="12%" align="center"></th>
+      <th width="22%" align="center">ECM</th>
+      <th width="22%" align="center">PSM</th>
+      <th width="22%" align="center">SUJ</th>
+      <th width="22%" align="center">MTM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">Classic</td>
+      <td align="center"><a href="images/ecm_classic.png"><img src="images/ecm_classic.png" alt="ECM Classic" width="100%"></a></td>
+      <td align="center"><a href="images/psm_classic.png"><img src="images/psm_classic.png" alt="PSM Classic" width="100%"></a></td>
+      <td align="center"><a href="images/suj_classic.png"><img src="images/suj_classic.png" alt="SUJ Classic" width="100%"></a></td>
+      <td align="center"><a href="images/mtm_classic.png"><img src="images/mtm_classic.png" alt="MTM Classic" width="100%"></a></td>
+    </tr>
+    <tr>
+      <td align="center">Si</td>
+      <td align="center"><a href="images/ecm_si.png"><img src="images/ecm_si.png" alt="ECM Si" width="100%"></a></td>
+      <td align="center"><a href="images/psm_si.png"><img src="images/psm_si.png" alt="PSM Si" width="100%"></a></td>
+      <td align="center"><a href="images/suj_si.png"><img src="images/suj_si.png" alt="SUJ Si" width="100%"></a></td>
+      <td align="center"></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Tools
 
-This package includes several surgical tools for mounting on the PSM. 
-
-For the Classic generation, available tools include:
-- 8mm Small Clip Applier
-- 8mm Cadiere Forceps
-- 5mm Round Tip Scissors
-
-For the Si generation, only one tool is available so far:
-- 8mm Large Needle Driver
-
-| 8mm Small Clip Applier - Classic | 8mm Cadiere Forceps - Classic | 5mm Round Tip Scissors - Classic | 8mm Large Needle Driver - Si |
-|------------------------|---------------------|------------------------|------------------------|
-|![sca](images/tool_sca_classic.png)|![cadiere](images/tool_cadiere_classic.png)|![rts](images/tool_rts_classic.png)|![lnd](images/tool_lnd_si.png)|
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="25%" align="center">8mm Small Clip Applier (Classic)</th>
+      <th width="25%" align="center">8mm Cadiere Forceps (Classic)</th>
+      <th width="25%" align="center">5mm Round Tip Scissors (Classic)</th>
+      <th width="25%" align="center">8mm Large Needle Driver (Si)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="images/tool_sca_classic.png"><img src="images/tool_sca_classic.png" alt="8mm Small Clip Applier" width="100%"></a></td>
+      <td align="center"><a href="images/tool_cadiere_classic.png"><img src="images/tool_cadiere_classic.png" alt="8mm Cadiere Forceps" width="100%"></a></td>
+      <td align="center"><a href="images/tool_rts_classic.png"><img src="images/tool_rts_classic.png" alt="5mm Round Tip Scissors" width="100%"></a></td>
+      <td align="center"><a href="images/tool_lnd_si.png"><img src="images/tool_lnd_si.png" alt="8mm Large Needle Driver" width="100%"></a></td>
+    </tr>
+  </tbody>
+</table>
 
 ## Coordinate Frames
-This package follows the [REP-103](http://www.ros.org/reps/rep-0103.html)  convention. Coordinate frames are right‑handed, with the following orientations:
+
+Coordinate frames follow [REP-103](https://www.ros.org/reps/rep-0103.html) (right-handed, all joint axes aligned with +Z):
 - Base frame: X forward, Y left, Z up
-- End‑effector frame: Z forward, X right, Y down
+- RCM frame: same orientation as base frame
+- End-effector frame: Z forward, X right, Y down
 
-For RCM frame, its orientation matches that of the base frame. See the reference image below:
-
-<div align="center"><img src="images/frames.png" width="70%"></div>
-
-All joint axes—revolute and prismatic—are aligned with the Z‑axis. The positive direction corresponds to positive rotation following the right‑hand rule or positive translation along the Z‑axis.
-
-## File Structure
-The core of this package consists of [xacro](https://wiki.ros.org/xacro) macros located in the `urdf/include` directory. These macros can be composed to generate complete robot description files.
-
-- For the Classic generation, the macros are defined in `classic/{ecm,mtm,psm,suj,tool}.macro.xacro`.
-- For the Si generation, the macros are defined in `si/{ecm,psm,suj,tool}.macro.xacro`.
-
-The `urdf/examples` directory contains example xacro files demonstrating how to assemble the macros into full robot descriptions.
+<p align="center">
+  <a href="images/frames.png"><img src="images/frames.png" alt="REP-103 Coordinate Frames" width="75%"></a>
+</p>
 
 ## Usage
-It is recommended to browse the [examples](urdf/examples) first to understand how the macros are used. To create your custom robot description file, follow these steps: 
 
-1. Compose your robot description xacro file using the macros provided in this package. 
-2. "Compile" your xacro file into a plain URDF. This can be done using the xacro CLI from ROS:
-   ```bash
-   xacro your_robot.urdf.xacro > your_robot.urdf
-   ```
-   or with any other xacro processor, such as [xacrodoc](https://github.com/adamheins/xacrodoc):
-   ```bash
-   xacrodoc your_robot.urdf.xacro -o your_robot.urdf
-   ```
+See [`urdf/examples`](urdf/examples) for single-arm, cross-generation, and full-system compositions.
 
-You can then use the generated URDF file in your applications.
+Compile a xacro to URDF with [xacrodoc](https://github.com/adamheins/xacrodoc) (or ROS `xacro`):
+
+```shell
+xacrodoc urdf/examples/02_psm_classic.urdf.xacro -o psm.urdf tool:=cadiere_8mm color:=DaVinciLightBlue
+xacrodoc urdf/examples/08_patient_cart_classic.urdf.xacro -o classic.urdf
+```
+
+Preview directly with [rv](https://github.com/zixingjiang/robot-viewer):
+
+```shell
+rv urdf/examples/08_patient_cart_classic.urdf.xacro
+rv urdf/examples/09_patient_cart_si.urdf.xacro
+rv urdf/examples/10_surgeon_console.urdf.xacro
+```
 
 > [!IMPORTANT]
-> If you want to convert URDF to USD for use in Isaac Lab, please ensure that the [`merge_fixed_joints`](https://isaac-sim.github.io/IsaacLab/main/source/how-to/import_new_asset.html#using-urdf-importer) option is turned off. Otherwise, virtual links in the URDF, such as RCM frames and end-effector frames, will be excluded from the generated USD.
+> When converting URDF to USD for Isaac Lab, turn off [`merge_fixed_joints`](https://isaac-sim.github.io/IsaacLab/main/source/how-to/import_new_asset.html#using-urdf-importer); otherwise virtual frames (`RCM_link`, `ee_link`) will be stripped from the generated USD.
 
 ## Acknowledgements
-This package incorporates resources from the following repositories: 
+
 - [dvrk_model](https://github.com/jhu-dvrk/dvrk_model) by the Johns Hopkins University dVRK team.
 - [dvrk_env](https://github.com/WPI-AIM/dvrk_env) by the WPI-AIM lab.
 
-In this README, the URDF is visualized using [Viser](https://github.com/nerfstudio-project/viser).
-
 ## License
-This package is released under the [MIT License](LICENSE).
+
+Released under the [MIT License](LICENSE).

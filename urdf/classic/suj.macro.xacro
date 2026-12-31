@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/colors.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
 
     <!-- Macro for the complete SUJ -->
     <xacro:macro name='suj_classic' params="prefix include_ecm:=false include_psm1:=false include_psm2:=false include_psm3:=false parent_link xyz:='0 0 0' rpy:='0 0 0'">

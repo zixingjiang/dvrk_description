@@ -1,9 +1,15 @@
-.vscode
+# Python / local artifacts
+.venv/
+__pycache__/
+*.pyc
+
+# Editor / OS
+.vscode/
 .DS_Store
 
-# ignore compiled URDF
+# Generated URDFs (built on demand with xacrodoc / xacro)
 *.urdf
 
+# Local scratch
 urdf/custom
-
 TODO.md

@@ -1,25 +1,34 @@
-<?xml version="1.0" ?>
+<?xml version="1.0"?>
 <robot name="mtm-classic" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- Example 03: MTM Classic -->
-    <!-- This example spawns an Master Tele Manipulator (Classic generation) -->
+    <!--
+        Example 03: MTM Classic — Master Tool Manipulator (Classic / Si generation).
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/classic/mtm.macro.xacro"/>
+        Arguments:
+            side:=  left (default) or right
+    -->
+
+    <xacro:include filename="$(find dvrk_description)/urdf/classic/mtm.macro.xacro"/>
+
+    <xacro:arg name="side" default="left"/>
+    <xacro:property name="mtm_side" value="$(arg side)"/>
 
     <link name="world"/>
 
-    <!-- The left hand side MTM -->
-    <xacro:mtm_left_classic 
-        prefix="" 
-        parent_link="world" 
-        xyz="0 0 0" 
-        rpy="0 0 0"/>
+    <xacro:if value="${mtm_side == 'left'}">
+        <xacro:mtm_left_classic
+            prefix=""
+            parent_link="world"
+            xyz="0 0 0"
+            rpy="0 0 0"/>
+    </xacro:if>
 
-    <!-- The right hand side MTM -->
-    <!-- <xacro:mtm_right_classic
-        prefix="" 
-        parent_link="world" 
-        xyz="0 0 0" 
-        rpy="0 0 0"/> -->
+    <xacro:if value="${mtm_side == 'right'}">
+        <xacro:mtm_right_classic
+            prefix=""
+            parent_link="world"
+            xyz="0 0 0"
+            rpy="0 0 0"/>
+    </xacro:if>
 
 </robot>

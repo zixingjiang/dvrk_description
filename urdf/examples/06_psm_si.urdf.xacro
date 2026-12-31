@@ -1,30 +1,27 @@
-<?xml version="1.0" ?>
-<robot name="psm-si" xmlns:xacro="https://wiki.ros.org/xacro">
+<?xml version="1.0"?>
+<robot name="psm-si" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- Example 06: PSM Si -->
-    <!-- This example spawns a Patient Side Manipulator (Si generation) -->
+    <!--
+        Example 06: PSM Si — Patient Side Manipulator (Si generation).
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/si/psm.macro.xacro"/>
+        Arguments:
+            tool:=      lnd_8mm (default) or none
+            show_RCM:=  true (default) to display a red sphere at the RCM, or false
+    -->
+
+    <xacro:include filename="$(find dvrk_description)/urdf/si/psm.macro.xacro"/>
+
+    <xacro:arg name="tool" default="lnd_8mm"/>
+    <xacro:arg name="show_RCM" default="true"/>
 
     <link name="world"/>
 
-    <!-- show_RCM
-        * If true, a red sphere will be displayed at the RCM location.
-        * If false, the sphere will be hidden (the default setting).
-    -->
-
-    <!-- Available tool: 
-        * lnd_8mm: 8mm large needle driver, 
-    -->
-
-    <!-- The Si PSM does not support color modification like Classic PSM -->
-
-    <xacro:psm_si 
-        prefix="" 
-        show_RCM="true"
-        tool="lnd_8mm" 
-        parent_link="world" 
-        xyz="0 0 0" 
+    <xacro:psm_si
+        prefix=""
+        show_RCM="$(arg show_RCM)"
+        tool="$(arg tool)"
+        parent_link="world"
+        xyz="0 0 0"
         rpy="0 0 0"/>
 
 </robot>

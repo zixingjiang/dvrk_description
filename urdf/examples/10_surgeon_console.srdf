@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="surgeon_console">
+    <!--
+        Named joint configurations for 10_surgeon_console.urdf.xacro.
+
+        `home` places both MTMs in a neutral, mirror-symmetric surgeon pose.
+    -->
+
+    <group_state name="home" group="all">
+        <!-- Left MTM -->
+        <joint name="MTML_yaw_joint" value="0.150"/>
+        <joint name="MTML_pitch_shoulder_joint" value="0.180"/>
+        <joint name="MTML_pitch_elbow_joint" value="-0.180"/>
+        <joint name="MTML_wrist_yaw1_joint" value="0.000"/>
+        <joint name="MTML_wrist_pitch_joint" value="0.250"/>
+        <joint name="MTML_wrist_yaw2_joint" value="0.220"/>
+        <joint name="MTML_wrist_roll_joint" value="0.000"/>
+
+        <!-- Right MTM -->
+        <joint name="MTMR_yaw_joint" value="-0.150"/>
+        <joint name="MTMR_pitch_shoulder_joint" value="0.180"/>
+        <joint name="MTMR_pitch_elbow_joint" value="-0.180"/>
+        <joint name="MTMR_wrist_yaw1_joint" value="0.000"/>
+        <joint name="MTMR_wrist_pitch_joint" value="0.250"/>
+        <joint name="MTMR_wrist_yaw2_joint" value="-0.220"/>
+        <joint name="MTMR_wrist_roll_joint" value="0.000"/>
+    </group_state>
+</robot>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/colors.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
 
     <!-- Macro for the 8mm Small Clip Applier (sca) tool -->
     <xacro:macro name="tool_sca_8mm_classic" params="prefix parent_link xyz:='0 0 0' rpy:='0 0 0'">

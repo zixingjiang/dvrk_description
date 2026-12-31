@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/colors.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
 
     <!-- Macro for da Vinci Endoscope Camera Manipulator (ecm) -->
     <xacro:macro name="ecm_classic" params="prefix show_RCM:='false' parent_link xyz:='0 0 0' rpy:='0 0 0'">

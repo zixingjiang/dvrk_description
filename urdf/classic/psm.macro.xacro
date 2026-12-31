@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/include/colors.xacro"/>
-    <xacro:include filename="$(find dvrk_description)/urdf/include/classic/tool.macro.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/colors.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/classic/tool.macro.xacro"/>
 
     <!-- Macro for a complete PSM with tool -->
     <xacro:macro name="psm_classic" params="prefix color:='DaVinciOrange' show_RCM:='false' tool:='sca_8mm' parent_link xyz:='0 0 0' rpy:='0 0 0'">

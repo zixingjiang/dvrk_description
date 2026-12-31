@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<robot name="dvrk-si">
+    <!--
+        Named joint configurations for 09_patient_cart_si.urdf.xacro.
+
+        `surgical` positions the four setup joints in a 4-port abdominal
+        docking configuration (~12 cm inter-port RCM spacing around
+        x ~= 1.07 m, z ~= 0.91-0.98 m) with the ECM centered above the
+        midline, symmetric working arms (PSM1/PSM2), and lateral 4th arm
+        (PSM3) converging on a shared surgical workspace.
+    -->
+
+    <group_state name="surgical" group="all">
+        <!-- Setup joints -->
+        <joint name="SUJ_ecm_lift_joint" value="0.385"/>
+        <joint name="SUJ_ecm_yaw1_joint" value="0.733"/>
+        <joint name="SUJ_ecm_yaw2_joint" value="-1.466"/>
+        <joint name="SUJ_ecm_yaw3_joint" value="0.733"/>
+
+        <joint name="SUJ_psm1_lift_joint" value="0.207"/>
+        <joint name="SUJ_psm1_yaw1_joint" value="-0.440"/>
+        <joint name="SUJ_psm1_yaw2_joint" value="-1.179"/>
+        <joint name="SUJ_psm1_yaw3_joint" value="-0.798"/>
+
+        <joint name="SUJ_psm2_lift_joint" value="0.207"/>
+        <joint name="SUJ_psm2_yaw1_joint" value="0.440"/>
+        <joint name="SUJ_psm2_yaw2_joint" value="1.179"/>
+        <joint name="SUJ_psm2_yaw3_joint" value="0.798"/>
+
+        <joint name="SUJ_psm3_lift_joint" value="0.194"/>
+        <joint name="SUJ_psm3_yaw0_joint" value="1.550"/>
+        <joint name="SUJ_psm3_yaw1_joint" value="0.732"/>
+        <joint name="SUJ_psm3_yaw2_joint" value="0.400"/>
+        <joint name="SUJ_psm3_yaw3_joint" value="1.333"/>
+
+        <!-- ECM -->
+        <joint name="ECM_roll_joint" value="0.000"/>
+        <joint name="ECM_pitch_joint" value="-1.041"/>
+        <joint name="ECM_insertion_joint" value="0.218"/>
+        <joint name="ECM_endoscope_joint" value="0.000"/>
+
+        <!-- PSM1 (right working arm) -->
+        <joint name="PSM1_roll_joint" value="0.717"/>
+        <joint name="PSM1_pitch_joint" value="-0.973"/>
+        <joint name="PSM1_insertion_joint" value="0.249"/>
+        <joint name="PSM1_tool_roll_joint" value="0.350"/>
+        <joint name="PSM1_tool_pitch_joint" value="0.180"/>
+        <joint name="PSM1_tool_yaw_joint" value="-0.150"/>
+        <joint name="PSM1_tool_jaw_joint" value="0.420"/>
+
+        <!-- PSM2 (left working arm) -->
+        <joint name="PSM2_roll_joint" value="-0.717"/>
+        <joint name="PSM2_pitch_joint" value="-0.973"/>
+        <joint name="PSM2_insertion_joint" value="0.249"/>
+        <joint name="PSM2_tool_roll_joint" value="-0.350"/>
+        <joint name="PSM2_tool_pitch_joint" value="0.180"/>
+        <joint name="PSM2_tool_yaw_joint" value="0.150"/>
+        <joint name="PSM2_tool_jaw_joint" value="0.420"/>
+
+        <!-- PSM3 (4th arm lateral flank) -->
+        <joint name="PSM3_roll_joint" value="-0.943"/>
+        <joint name="PSM3_pitch_joint" value="-0.800"/>
+        <joint name="PSM3_insertion_joint" value="0.248"/>
+        <joint name="PSM3_tool_roll_joint" value="-0.300"/>
+        <joint name="PSM3_tool_pitch_joint" value="-0.180"/>
+        <joint name="PSM3_tool_yaw_joint" value="0.150"/>
+        <joint name="PSM3_tool_jaw_joint" value="0.420"/>
+    </group_state>
+</robot>
