@@ -2,11 +2,15 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!--
-        Generation-agnostic surgical instrument wrists and distal tips.
+        Unified surgical instruments (Classic 400xxx & Si 420xxx housings/shafts + shared distal assemblies).
 
-        All 8mm EndoWrist distal assemblies (roll clevis, 5 wrist families, and
-        12 tips) are shared between Classic (400xxx) and Si (420xxx) instruments;
-        only the proximal housing and shaft differ between generations.
+        Both Classic and Si PSMs share this single set of 13 instruments, selecting the
+        proximal housing and shaft length via `generation`:
+          - `classic`: 400xxx Classic housing + 416.2 mm (8mm) / 409.8 mm (5mm) shaft.
+          - `si`:      420xxx Si training housing (housing_Si, crimson-red training shell)
+                       + 467.0 mm (8mm) / 453.2 mm (5mm) shaft.
+        Either generation can be mounted on a Classic or Si PSM (e.g. `tool_generation:=si`
+        on Classic PSM for labs using S/Si instruments with a modified sterile adapter).
 
         Supported 8mm tools:
             sca_8mm       Small Clip Applier             (400003 / 420003, wrist 0091)
@@ -25,6 +29,68 @@
         Supported 5mm tools:
             rts_5mm       5mm Round Tip Scissors         (400141 / 420141, 5mm snake wrist)
     -->
+
+    <!-- Unified dispatcher for all 13 surgical instruments (+ none), selectable by generation (classic | si) -->
+    <xacro:macro name="tool" params="prefix tool:='lnd_8mm' generation:='si' parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <xacro:if value="${tool == 'rts_5mm'}">
+            <xacro:tool_shaft
+                prefix="${prefix}"
+                diameter="5mm"
+                generation="${generation}"
+                parent_link="${parent_link}"
+                xyz="${xyz}"
+                rpy="${rpy}"/>
+            <xacro:tool_wrist_5mm
+                prefix="${prefix}"
+                parent_link="${prefix}tool_wrist_mount_link"/>
+            <xacro:tool_gripper_rts_5mm
+                prefix="${prefix}"
+                parent_link="${prefix}tool_gripper_mount_link"/>
+        </xacro:if>
+        <xacro:if value="${tool != 'none' and tool != 'rts_5mm'}">
+            <xacro:tool_shaft
+                prefix="${prefix}"
+                diameter="8mm"
+                generation="${generation}"
+                parent_link="${parent_link}"
+                xyz="${xyz}"
+                rpy="${rpy}"/>
+            <xacro:tool_end_8mm
+                prefix="${prefix}"
+                tool="${tool}"
+                parent_link="${prefix}tool_wrist_mount_link"/>
+        </xacro:if>
+    </xacro:macro>
+
+    <!-- Instrument housing + shaft (classic: 407.1 mm to wrist mount; si: 458.18 mm [8mm] / 450.5 mm [5mm]) -->
+    <xacro:macro name="tool_shaft" params="prefix diameter:='8mm' generation:='si' parent_link xyz:='0 0 0' rpy:='0 0 0'">
+        <link name="${prefix}tool_base_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${generation}/shaft_${diameter}.dae"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://dvrk_description/meshes/tool/${generation}/shaft_${diameter}.dae"/>
+                </geometry>
+            </collision>
+        </link>
+        <joint name="${prefix}tool_base_joint" type="fixed">
+            <parent link="${parent_link}"/>
+            <child link="${prefix}tool_base_link"/>
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+        </joint>
+        <!-- virtual wrist mount link -->
+        <link name="${prefix}tool_wrist_mount_link"/>
+        <joint name="${prefix}tool_wrist_mount_joint" type="fixed">
+            <parent link="${prefix}tool_base_link"/>
+            <child link="${prefix}tool_wrist_mount_link"/>
+            <origin xyz="0 0 ${0.4071 if generation == 'classic' else (0.4505 if diameter == '5mm' else 0.45818)}" rpy="0 0 0"/>
+        </joint>
+    </xacro:macro>
 
     <!-- Dispatcher attaching the matching 8mm wrist + distal tip onto parent_link -->
     <xacro:macro name="tool_end_8mm" params="prefix tool parent_link">
@@ -328,13 +394,13 @@
             <visual>
                 <origin xyz="0 0 0.0027" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/roll.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0.0027" rpy="0 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/roll.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/roll.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -342,13 +408,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/pitch1.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch1.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/pitch1.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -356,13 +422,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/yaw1.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw1.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/yaw1.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -370,13 +436,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/yaw2.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/yaw2.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/yaw2.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -384,13 +450,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/pitch2.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/wrist_5mm/pitch2.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/wrist_5mm/pitch2.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -445,13 +511,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/rts_5mm_jaw.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/rts_5mm_jaw.dae"/>
                 </geometry>
             </collision>
         </link>
@@ -459,13 +525,13 @@
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/rts_5mm_jaw.dae"/>
                 </geometry>
             </visual>
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
                 <geometry>
-                    <mesh filename="package://dvrk_description/meshes/classic/tool/gripper_rts_5mm.dae"/>
+                    <mesh filename="package://dvrk_description/meshes/tool/tips/rts_5mm_jaw.dae"/>
                 </geometry>
             </collision>
         </link>

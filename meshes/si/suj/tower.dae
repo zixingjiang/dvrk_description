@@ -5,8 +5,8 @@
       <author>Blender User</author>
       <authoring_tool>Blender 4.5.14 LTS commit date:2026-09-14, commit time:14:54, hash:62c1db4208e8</authoring_tool>
     </contributor>
-    <created>2026-12-31T15:59:34</created>
-    <modified>2026-12-31T15:59:34</modified>
+    <created>2027-01-01T12:36:12</created>
+    <modified>2027-01-01T12:36:12</modified>
     <unit name="meter" meter="1"/>
     <up_axis>Z_UP</up_axis>
   </asset>
@@ -36,7 +36,7 @@
               <color sid="emission">0 0 0 1</color>
             </emission>
             <diffuse>
-              <color sid="diffuse">0.36 0.374 0.396 1</color>
+              <color sid="diffuse">0.22 0.236 0.262 1</color>
             </diffuse>
             <index_of_refraction>
               <float sid="ior">1.5</float>

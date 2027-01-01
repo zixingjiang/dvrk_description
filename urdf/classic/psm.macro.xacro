@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/classic/tool.macro.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/common/tool.macro.xacro"/>
 
-    <!-- Macro for a complete PSM with tool (color: yellow [PSM1], green [PSM2], red [PSM3]) -->
-    <xacro:macro name="psm_classic" params="prefix color:='yellow' show_RCM:='false' tool:='sca_8mm' parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <!-- Macro for a complete PSM with tool (color: yellow [PSM1], green [PSM2], red [PSM3]; tool_generation: classic | si) -->
+    <xacro:macro name="psm_classic" params="prefix color:='yellow' show_RCM:='false' tool:='sca_8mm' tool_generation:='classic' parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <xacro:psm_arm_classic
             prefix="${prefix}"
             color="${color}"
@@ -12,9 +12,10 @@
             parent_link="${parent_link}"
             xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:tool_classic
+        <xacro:tool
             prefix="${prefix}"
             tool="${tool}"
+            generation="${tool_generation}"
             parent_link="${prefix}tool_mount_link"/>
     </xacro:macro>
 

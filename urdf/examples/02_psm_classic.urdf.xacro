@@ -5,16 +5,18 @@
         Example 02: PSM Classic — Patient Side Manipulator (Classic generation).
 
         Arguments:
-            color:=     arm color strip: yellow (default, PSM1), green (PSM2), or red (PSM3)
-            tool:=      sca_8mm (default), lnd_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
-                        mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, mlca_8mm, or none
-            show_RCM:=  true (default) to display a red sphere at the RCM, or false
+            color:=            arm color strip: yellow (default, PSM1), green (PSM2), or red (PSM3)
+            tool:=             sca_8mm (default), lnd_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
+                               mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, mlca_8mm, or none
+            tool_generation:=  classic (default, 400xxx short shaft) or si (420xxx long shaft)
+            show_RCM:=         true (default) to display a red sphere at the RCM, or false
     -->
 
     <xacro:include filename="$(find dvrk_description)/urdf/classic/psm.macro.xacro"/>
 
     <xacro:arg name="color" default="yellow"/>
     <xacro:arg name="tool" default="sca_8mm"/>
+    <xacro:arg name="tool_generation" default="classic"/>
     <xacro:arg name="show_RCM" default="true"/>
 
     <link name="world"/>
@@ -24,6 +26,7 @@
         color="$(arg color)"
         show_RCM="$(arg show_RCM)"
         tool="$(arg tool)"
+        tool_generation="$(arg tool_generation)"
         parent_link="world"
         xyz="0 0 0"
         rpy="0 0 0"/>

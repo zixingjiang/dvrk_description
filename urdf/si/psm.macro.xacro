@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:include filename="$(find dvrk_description)/urdf/si/tool.macro.xacro"/>
+    <xacro:include filename="$(find dvrk_description)/urdf/common/tool.macro.xacro"/>
 
-    <!-- Macro for a PSM with tool (Si generation) -->
-    <xacro:macro name="psm_si" params="prefix show_RCM:='false' tool:='lnd_8mm' parent_link xyz:='0 0 0' rpy:='0 0 0'">
+    <!-- Macro for a complete PSM with tool (Si generation; tool_generation: si | classic) -->
+    <xacro:macro name="psm_si" params="prefix show_RCM:='false' tool:='lnd_8mm' tool_generation:='si' parent_link xyz:='0 0 0' rpy:='0 0 0'">
         <xacro:psm_arm_si
             prefix="${prefix}"
             show_RCM="${show_RCM}"
             parent_link="${parent_link}"
             xyz="${xyz}"
             rpy="${rpy}"/>
-        <xacro:tool_si
+        <xacro:tool
             prefix="${prefix}"
             tool="${tool}"
+            generation="${tool_generation}"
             parent_link="${prefix}tool_mount_link"/>
     </xacro:macro>
 

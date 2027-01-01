@@ -8,7 +8,7 @@ This repository incorporates derived meshes and kinematic definitions from the f
 - **Derived assets:**
   - Si USM/PSM/ECM arm meshes (`meshes/arms/Si/`) converted to multi-material `.dae` under `meshes/si/{usm,psm,ecm}/`
   - 8mm EndoWrist wrists (`roll`, `wrist_0091`, `wrist_0093`, `wrist_0100`, `wrist_0107`, `wrist_0112`) and 12 instrument tips under `meshes/tool/`
-  - Si instrument housing (`housing_Si`) merged into `meshes/si/tool/shaft_{8mm,5mm}.dae`
+  - Si instrument housing (`housing_Si`) and shaft (`roll_4670`) merged into `meshes/tool/si/shaft_{8mm,5mm}.dae`
   - Si straight endoscope (`Si_straight`) converted to `meshes/si/ecm/endoscope.dae`
   - Baseline URDF/kinematic parameters for Classic & Si arms, SUJ, and MTM
 

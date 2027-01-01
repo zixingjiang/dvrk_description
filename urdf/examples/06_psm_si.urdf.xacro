@@ -5,14 +5,16 @@
         Example 06: PSM Si — Patient Side Manipulator (Si generation).
 
         Arguments:
-            tool:=      lnd_8mm (default), sca_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
-                        mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, mlca_8mm, or none
-            show_RCM:=  true (default) to display a red sphere at the RCM, or false
+            tool:=             lnd_8mm (default), sca_8mm, rts_8mm, cadiere_8mm, prograsp_8mm, rts_5mm,
+                               mbf_8mm, mcs_8mm, pch_8mm, pcs_8mm, mnd_8mm, msnd_8mm, mlca_8mm, or none
+            tool_generation:=  si (default, 420xxx long shaft) or classic (400xxx short shaft)
+            show_RCM:=         true (default) to display a red sphere at the RCM, or false
     -->
 
     <xacro:include filename="$(find dvrk_description)/urdf/si/psm.macro.xacro"/>
 
     <xacro:arg name="tool" default="lnd_8mm"/>
+    <xacro:arg name="tool_generation" default="si"/>
     <xacro:arg name="show_RCM" default="true"/>
 
     <link name="world"/>
@@ -21,6 +23,7 @@
         prefix=""
         show_RCM="$(arg show_RCM)"
         tool="$(arg tool)"
+        tool_generation="$(arg tool_generation)"
         parent_link="world"
         xyz="0 0 0"
         rpy="0 0 0"/>
