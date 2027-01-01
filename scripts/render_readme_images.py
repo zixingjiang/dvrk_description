@@ -125,7 +125,7 @@ MACRO_TOOL_CAMERA = {
     "elevation_deg": 14.0,
     "roll_deg": -44.0,
     "lens": 85.0,
-    "fixed_target": (0.0, 0.0, 0.423),
+    "fixed_target": (0.0, 0.0, 0.474),
     "fixed_distance": 0.152,
     "key_size": 0.45,
 }
@@ -134,7 +134,7 @@ MACRO_TOOL_CAMERA = {
 def _macro_tool(name: str, joints: dict[str, float]) -> dict:
     return {
         "group": "tools",
-        "xacro": "urdf/examples/04_tool_classic.urdf.xacro",
+        "xacro": "urdf/examples/04_tool.urdf.xacro",
         "subargs": {"tool": name},
         "joints": joints,
         "out": f"images/tool_{name}.png",
